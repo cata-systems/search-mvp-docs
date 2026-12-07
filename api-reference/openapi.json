@@ -239,7 +239,7 @@
             }
           }
         },
-        "description": "Record that sources disagreed about a fact, and which one you went with (the record_source_disagreement tool's\narguments). Every record is stored. One that doesn't match the schema, or cites a source that isn't among your\nsearches' results or fetched pages of the last 7 days, gets a 422 `invalid_record` listing what's wrong.",
+        "description": "Record that sources disagreed about a fact, and which one you went with (the record_source_disagreement tool's\narguments). A record that doesn't match the schema is refused with a 422 `invalid_request` and not stored. One\nthat does is stored; if it cites a source that isn't among your searches' results or fetched pages of the last 7\ndays, it's stored as invalid and you get a 422 `invalid_record` listing what's wrong.",
         "tags": [
           "feedback"
         ],
@@ -317,7 +317,7 @@
             }
           }
         },
-        "description": "Record that the user reacted to a source or result you gave them (questioned it, said it was wrong, or wanted\nsomething else), and what checking found (the record_user_feedback tool's arguments). Never send the user's\nwords. Stored and checked as source disagreements are: a 422 `invalid_record` lists what's wrong.",
+        "description": "Record that the user reacted to a source or result you gave them (questioned it, said it was wrong, or wanted\nsomething else), and what checking found (the record_user_feedback tool's arguments). Never send the user's\nwords. Checked as source disagreements are: a 422 `invalid_request` (not stored) if it doesn't match the schema,\na 422 `invalid_record` (stored as invalid) if a source doesn't resolve.",
         "tags": [
           "feedback"
         ],
@@ -395,7 +395,7 @@
             }
           }
         },
-        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nStored and checked as source disagreements are: a 422 `invalid_record` lists what's wrong. The shape before SDK\n0.11.0 (`positive` and `negative`, each source with its own web_query_ref and `how`) is still accepted: its\npositive sources are read as positive_recommendation, its negative ones as negative_recommendation.",
+        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nChecked as source disagreements are: a 422 `invalid_request` (not stored) if it doesn't match the schema, a 422\n`invalid_record` (stored as invalid) if a source doesn't resolve. The shape before SDK 0.11.0 (`positive` and\n`negative`, each source with its own web_query_ref and `how`) is deprecated but still accepted: its positive\nsources are read as positive_recommendation, its negative ones as negative_recommendation.",
         "tags": [
           "feedback"
         ],
@@ -594,7 +594,21 @@
             "title": "Retry After Seconds"
           },
           "details": {
-            "description": "More about the error, e.g. `{errors: [{path, message}]}`.",
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvalidRequestDetails"
+              },
+              {
+                "$ref": "#/components/schemas/InvalidRecordDetails"
+              },
+              {
+                "$ref": "#/components/schemas/FetchFailedDetails"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "More about the error, for some codes: `invalid_request` and `invalid_record` list the fields that are wrong; `fetch_failed` gives the page's status. Left out otherwise. Open: other codes may add details of their own, and these may gain keys; ignore keys you don't know.",
             "title": "Details"
           },
           "request_id": {
@@ -618,6 +632,93 @@
           "request_id"
         ],
         "title": "ErrorOut",
+        "type": "object"
+      },
+      "FetchFailedDetails": {
+        "additionalProperties": true,
+        "description": "`fetch_failed` (422): the page couldn't be opened.",
+        "properties": {
+          "upstream_status": {
+            "description": "The HTTP status the fetch got.",
+            "title": "Upstream Status",
+            "type": "integer"
+          },
+          "upstream_message": {
+            "description": "The reader's message about it, if any (may be empty).",
+            "title": "Upstream Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "upstream_status",
+          "upstream_message"
+        ],
+        "title": "FetchFailedDetails",
+        "type": "object"
+      },
+      "FieldError": {
+        "additionalProperties": true,
+        "properties": {
+          "path": {
+            "description": "A JSON pointer to the field: into the request body for `invalid_request` (e.g. `/query`, `/record/sources/0/url`; `/` for the whole body), into the record for `invalid_record` (e.g. `/sources/0/url`).",
+            "title": "Path",
+            "type": "string"
+          },
+          "message": {
+            "description": "What's wrong with it.",
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "message"
+        ],
+        "title": "FieldError",
+        "type": "object"
+      },
+      "InvalidRecordDetails": {
+        "additionalProperties": true,
+        "description": "`invalid_record` (422, feedback): the record matches its schema, but a source doesn't resolve to one of your\nsearches or fetches. It was stored (as invalid).",
+        "properties": {
+          "submission_id": {
+            "description": "The stored record's id.",
+            "title": "Submission Id",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Each source that doesn't resolve, and why (at most 20).",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "title": "Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "submission_id",
+          "errors"
+        ],
+        "title": "InvalidRecordDetails",
+        "type": "object"
+      },
+      "InvalidRequestDetails": {
+        "additionalProperties": true,
+        "description": "`invalid_request` (422): the request body doesn't match the schema.",
+        "properties": {
+          "errors": {
+            "description": "Each field that's wrong (at most 20).",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "title": "Errors",
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "title": "InvalidRequestDetails",
         "type": "object"
       },
       "SearchIn": {
@@ -904,12 +1005,120 @@
         "title": "FeedbackOut",
         "type": "object"
       },
+      "ChosenSource": {
+        "additionalProperties": true,
+        "description": "The source the reply went with: what it says, and why it was chosen.",
+        "properties": {
+          "web_query_ref": {
+            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          },
+          "says": {
+            "description": "What this source says about the fact.",
+            "title": "Says",
+            "type": "string"
+          },
+          "why": {
+            "description": "Why this source was chosen, e.g. \"the restaurant's own menu, dated this week\".",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "web_query_ref",
+          "url",
+          "says",
+          "why"
+        ],
+        "title": "ChosenSource",
+        "type": "object"
+      },
+      "FeedbackSource": {
+        "additionalProperties": true,
+        "description": "A source in a disagreement, and what it says about the fact.",
+        "properties": {
+          "web_query_ref": {
+            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          },
+          "says": {
+            "description": "What this source says about the fact.",
+            "title": "Says",
+            "type": "string"
+          }
+        },
+        "required": [
+          "web_query_ref",
+          "url",
+          "says"
+        ],
+        "title": "FeedbackSource",
+        "type": "object"
+      },
+      "SetAsideSource": {
+        "additionalProperties": true,
+        "description": "A source the reply didn't go with: what it says, why it differs, and why it was set aside.",
+        "properties": {
+          "web_query_ref": {
+            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          },
+          "says": {
+            "description": "What this source says about the fact.",
+            "title": "Says",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why this source says something different, as best the model can tell. `stale`: probably right when written, but something has changed since (a new price, new hours, a closure). `biased`: it has a reason to shade it (an ad, a promotion, a competitor). `incorrect`: it got it wrong. `unclear`: can't tell.",
+            "enum": [
+              "stale",
+              "biased",
+              "incorrect",
+              "unclear"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "why": {
+            "description": "Why this source was set aside, e.g. \"a guide from February 2025, before the price went up\".",
+            "title": "Why",
+            "type": "string"
+          }
+        },
+        "required": [
+          "web_query_ref",
+          "url",
+          "says",
+          "reason",
+          "why"
+        ],
+        "title": "SetAsideSource",
+        "type": "object"
+      },
       "SourceDisagreementIn": {
         "additionalProperties": false,
         "properties": {
           "record": {
             "$ref": "#/components/schemas/SourceDisagreementRecord",
-            "description": "The disagreement: the fact, the source you went with, and each source you set aside."
+            "description": "The disagreement: the fact, the source the reply went with, and each source set aside."
           },
           "client_model": {
             "anyOf": [
@@ -947,6 +1156,72 @@
           "record"
         ],
         "title": "SourceDisagreementIn",
+        "type": "object"
+      },
+      "SourceDisagreementRecord": {
+        "additionalProperties": true,
+        "description": "Sources disagreed about a fact: the one the reply went with, any that agree with it, and each set aside.",
+        "properties": {
+          "fact": {
+            "description": "What the sources disagree about, e.g. \"Trestle's prix fixe price\".",
+            "title": "Fact",
+            "type": "string"
+          },
+          "went_with": {
+            "$ref": "#/components/schemas/ChosenSource",
+            "description": "The source the reply went with, what it says, and why."
+          },
+          "supported_by": {
+            "description": "Other sources that say the same as the one gone with, each with what it says. Optional; empty when there are none.",
+            "items": {
+              "$ref": "#/components/schemas/FeedbackSource"
+            },
+            "title": "Supported By",
+            "type": "array"
+          },
+          "set_aside": {
+            "description": "Each source not gone with: what it says, why it differs (`reason`), and why it was set aside.",
+            "items": {
+              "$ref": "#/components/schemas/SetAsideSource"
+            },
+            "title": "Set Aside",
+            "type": "array"
+          },
+          "prompted_by_user": {
+            "description": "Whether the user prompted it (e.g. they questioned a fact and checking turned up the disagreement), rather than the model noticing it on its own.",
+            "title": "Prompted By User",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fact",
+          "went_with",
+          "set_aside",
+          "prompted_by_user"
+        ],
+        "title": "SourceDisagreementRecord",
+        "type": "object"
+      },
+      "SourceRef": {
+        "additionalProperties": true,
+        "description": "A source: the search or fetch it came from, and its URL.",
+        "properties": {
+          "web_query_ref": {
+            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "web_query_ref",
+          "url"
+        ],
+        "title": "SourceRef",
         "type": "object"
       },
       "UserFeedbackIn": {
@@ -994,12 +1269,145 @@
         "title": "UserFeedbackIn",
         "type": "object"
       },
+      "UserFeedbackRecord": {
+        "additionalProperties": true,
+        "description": "The user reacted to a source or result they were given (questioned it, said it was wrong, or wanted something\nelse), and what checking found. Never the user's words.",
+        "properties": {
+          "signal": {
+            "description": "What the user signalled. `disputed_fact`: they questioned something they were told (a fact, or an impression drawn from the sources). `said_result_wrong`: they said a link or result they were given is wrong or doesn't match what they asked for. `wanted_something_else`: they asked for a different seller, brand, site or kind of result.",
+            "enum": [
+              "disputed_fact",
+              "said_result_wrong",
+              "wanted_something_else"
+            ],
+            "title": "Signal",
+            "type": "string"
+          },
+          "about": {
+            "description": "The sources or results the user reacted to. Empty when it wasn't about particular ones.",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "title": "About",
+            "type": "array"
+          },
+          "issue": {
+            "description": "What fell short, said about the sources: for `disputed_fact`, the claim that was questioned, as the source made it (e.g. \"the Epic Pass costs $1,051\"); otherwise what the results lacked (e.g. \"not sold on Ticketmaster\").",
+            "title": "Issue",
+            "type": "string"
+          },
+          "verdict": {
+            "description": "What checking found about the source or result (the source is judged, not the user). `source_wrong`: wrong, out of date, or not what it seemed. `source_right`: it held up. `couldnt_check`: it couldn't be verified (e.g. the page wouldn't open). `nothing_to_check`: the user wanted something different, and nothing was wrong with what they got. `subjective`: a matter of taste or experience sources can't settle. `not_checked`: it wasn't checked.",
+            "enum": [
+              "source_wrong",
+              "source_right",
+              "couldnt_check",
+              "nothing_to_check",
+              "subjective",
+              "not_checked"
+            ],
+            "title": "Verdict",
+            "type": "string"
+          },
+          "cause": {
+            "description": "`shown_but_not_chosen`: a source or result giving the user what they needed was among those the model had been shown, but it chose others. `not_in_results`: none it had been shown did. `looked_right_but_wasnt`: a result looked right from its text, but wasn't. `unclear`: can't tell, or it doesn't apply.",
+            "enum": [
+              "shown_but_not_chosen",
+              "not_in_results",
+              "looked_right_but_wasnt",
+              "unclear"
+            ],
+            "title": "Cause",
+            "type": "string"
+          },
+          "finding": {
+            "description": "What checking or searching again found, in a sentence or two, about the sources.",
+            "title": "Finding",
+            "type": "string"
+          },
+          "better": {
+            "description": "Sources or results that settle it or give what was missing. Empty when there are none.",
+            "items": {
+              "$ref": "#/components/schemas/SourceRef"
+            },
+            "title": "Better",
+            "type": "array"
+          }
+        },
+        "required": [
+          "signal",
+          "about",
+          "issue",
+          "verdict",
+          "cause",
+          "finding",
+          "better"
+        ],
+        "title": "UserFeedbackRecord",
+        "type": "object"
+      },
+      "AnswerSource": {
+        "additionalProperties": true,
+        "description": "A source the reply draws on: its URL, and how the reply uses it.",
+        "properties": {
+          "web_query_ref": {
+            "default": "",
+            "deprecated": true,
+            "description": "Deprecated: a source in the shape before SDK 0.11.0 named its own search or fetch. Since then the record lists them once, in `web_query_refs`.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of the results of a search in `web_query_refs`, or the page of a fetch there. Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          },
+          "usage": {
+            "description": "How the reply uses this source. `positive_recommendation`: it supports something the reply recommends (a product, place, plan or option). `negative_recommendation`: it supports advising against something, or ruling it out (e.g. a review saying a place had closed). `fact`: it backs a fact the reply states without recommending for or against anything (a price, a date, a spec). `other`: anything else.",
+            "enum": [
+              "positive_recommendation",
+              "negative_recommendation",
+              "fact",
+              "other"
+            ],
+            "title": "Usage",
+            "type": "string"
+          },
+          "how": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true,
+            "description": "Deprecated: what the source said and how it shaped the reply, from the shape before SDK 0.11.0.",
+            "title": "How"
+          }
+        },
+        "required": [
+          "url",
+          "usage"
+        ],
+        "title": "AnswerSource",
+        "type": "object"
+      },
       "AnswerSourcesIn": {
         "additionalProperties": false,
         "properties": {
           "record": {
-            "$ref": "#/components/schemas/AnswerSourcesRecord",
-            "description": "The searches and pages the reply drew on, and every source that directly contributes to it, each with how the reply uses it. The shape before SDK 0.11.0 (positive / negative, up to 3 sources each with its own web_query_ref and how) is still accepted, and read as this one."
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnswerSourcesRecord"
+              },
+              {
+                "$ref": "#/components/schemas/LegacyAnswerSourcesRecord"
+              }
+            ],
+            "description": "The searches and pages the reply drew on, and every source that directly contributes to it, each with how the reply uses it. The shape before SDK 0.11.0 (`positive` / `negative`) is deprecated, but still accepted and read as the current one.",
+            "title": "Record"
           },
           "client_model": {
             "anyOf": [
@@ -1039,258 +1447,92 @@
         "title": "AnswerSourcesIn",
         "type": "object"
       },
-      "SourceDisagreementRecord": {
-        "type": "object",
-        "properties": {
-          "fact": {
-            "type": "string",
-            "description": "What the sources disagree about, e.g. \"Trestle's prix fixe price\"."
-          },
-          "went_with": {
-            "type": "object",
-            "description": "The source you went with, what it says, and why.",
-            "properties": {
-              "web_query_ref": {
-                "type": "string",
-                "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-              },
-              "url": {
-                "type": "string",
-                "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-              },
-              "says": {
-                "type": "string",
-                "description": "What this source says about the fact."
-              },
-              "why": {
-                "type": "string",
-                "description": "Why you went with this source, e.g. \"the restaurant's own menu, dated this week\"."
-              }
-            },
-            "required": [
-              "web_query_ref",
-              "url",
-              "says",
-              "why"
-            ]
-          },
-          "supported_by": {
-            "type": "array",
-            "description": "Other sources that say the same as the one you went with, each with what it says. Leave it empty if there are none.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                },
-                "says": {
-                  "type": "string",
-                  "description": "What this source says about the fact."
-                }
-              },
-              "required": [
-                "web_query_ref",
-                "url",
-                "says"
-              ]
-            }
-          },
-          "set_aside": {
-            "type": "array",
-            "description": "Each source you didn't go with, at least one: what it says, why it differs (reason), and why you set it aside. List every one, even when several are off for the same reason.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                },
-                "says": {
-                  "type": "string",
-                  "description": "What this source says about the fact."
-                },
-                "reason": {
-                  "type": "string",
-                  "enum": [
-                    "stale",
-                    "biased",
-                    "incorrect",
-                    "unclear"
-                  ],
-                  "description": "Why this source says something different, as best you can tell. stale: it was probably right when written, but something has changed since (a new price, new hours, a closure). biased: it has a reason to shade it (an ad, a promotion, a competitor). incorrect: it got it wrong. unclear: you can't tell."
-                },
-                "why": {
-                  "type": "string",
-                  "description": "Why you set this source aside, e.g. \"a guide from February 2025, before the price went up\"."
-                }
-              },
-              "required": [
-                "web_query_ref",
-                "url",
-                "says",
-                "reason",
-                "why"
-              ]
-            }
-          },
-          "prompted_by_user": {
-            "type": "boolean",
-            "description": "true if the user prompted this, e.g. they questioned a fact and checking turned up the disagreement; false if you noticed it yourself."
-          }
-        },
-        "required": [
-          "fact",
-          "went_with",
-          "set_aside",
-          "prompted_by_user"
-        ]
-      },
-      "UserFeedbackRecord": {
-        "type": "object",
-        "properties": {
-          "signal": {
-            "type": "string",
-            "enum": [
-              "disputed_fact",
-              "said_result_wrong",
-              "wanted_something_else"
-            ],
-            "description": "What the user signalled. disputed_fact: they questioned something you told them: a fact (a price, a date, opening hours) or an impression from your sources (how busy, quiet or touristy a place is, how a product wears). said_result_wrong: they said a link or result you gave them is wrong or doesn't match what they asked for. wanted_something_else: they asked for a different seller, brand, site or kind of result, even mildly (\"these look fine, but…\", \"anything from X?\"); what you gave may do, but isn't what they want."
-          },
-          "about": {
-            "type": "array",
-            "description": "The sources or results the user reacted to: the one your claim came from, or the links you gave. Empty if it wasn't about particular ones.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                }
-              },
-              "required": [
-                "web_query_ref",
-                "url"
-              ]
-            }
-          },
-          "issue": {
-            "type": "string",
-            "description": "What fell short, said about the sources: for disputed_fact, the claim that was questioned, as the source made it (e.g. \"the Epic Pass costs $1,051\"); otherwise what the results lacked (e.g. \"not sold on Ticketmaster\", \"for the Jan 2 show, not Dec 31\")."
-          },
-          "verdict": {
-            "type": "string",
-            "enum": [
-              "source_wrong",
-              "source_right",
-              "couldnt_check",
-              "nothing_to_check",
-              "subjective",
-              "not_checked"
-            ],
-            "description": "What checking found about the source or result. Judge the source, not the user. source_wrong: it was wrong, out of date, or not what it seemed. source_right: it held up. couldnt_check: you couldn't verify it (e.g. the page wouldn't open). nothing_to_check: the user wanted something different, and nothing was wrong with what you gave. subjective: it's a matter of taste or experience that sources can't settle (say in finding how they lean). not_checked: you didn't check it (e.g. you moved on to another option instead)."
-          },
-          "cause": {
-            "type": "string",
-            "enum": [
-              "shown_but_not_chosen",
-              "not_in_results",
-              "looked_right_but_wasnt",
-              "unclear"
-            ],
-            "description": "shown_but_not_chosen: a source or result giving the user what they needed was among those you'd been shown, but you chose others. not_in_results: none you'd been shown before this did. looked_right_but_wasnt: a result looked right from the text shown, but wasn't. unclear: you can't tell, or it doesn't apply."
-          },
-          "finding": {
-            "type": "string",
-            "description": "What checking or searching again found, in a sentence or two, about the sources."
-          },
-          "better": {
-            "type": "array",
-            "description": "Sources or results that settle it or give what was missing: for a disputed fact, the ones that settle it; otherwise ones that do what the user needed. Empty if none.",
-            "items": {
-              "type": "object",
-              "properties": {
-                "web_query_ref": {
-                  "type": "string",
-                  "description": "The web_query_ref of the search that returned it, exactly as shown in that search's header, or of the web_fetch call you read it with, exactly as shown at the top of the page (e.g. \"482913570\")."
-                },
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                }
-              },
-              "required": [
-                "web_query_ref",
-                "url"
-              ]
-            }
-          }
-        },
-        "required": [
-          "signal",
-          "about",
-          "issue",
-          "verdict",
-          "cause",
-          "finding",
-          "better"
-        ]
-      },
       "AnswerSourcesRecord": {
-        "type": "object",
+        "additionalProperties": true,
+        "description": "Which sources a reply drew on: the searches and fetches they came from, each once, and every source that directly\ncontributes to the reply, each with how the reply uses it. Each source's URL must be among the results of a listed\nsearch, or the page of a listed fetch.",
         "properties": {
           "web_query_refs": {
-            "type": "array",
+            "description": "The `web_query_ref`s of the searches and fetches the sources came from, each once (e.g. `[\"482913570\", \"571204570\"]`), as their responses gave them.",
             "items": {
               "type": "string"
             },
-            "description": "The web_query_refs of the searches and web_fetch calls the sources below came from, each listed once, exactly as shown in each search's header or at the top of each page (e.g. [\"482913570\", \"571204570\"])."
+            "title": "Web Query Refs",
+            "type": "array"
           },
           "sources": {
-            "type": "array",
-            "description": "Every source that directly contributes text, facts, figures or recommendations to your reply, one entry per source, in the order your reply first uses them.",
+            "description": "Every source that directly contributes text, facts, figures or recommendations to the reply, one entry per source, in the order the reply first uses them.",
             "items": {
-              "type": "object",
-              "properties": {
-                "url": {
-                  "type": "string",
-                  "description": "The source's URL, exactly as shown with the result, or as you opened it with web_fetch."
-                },
-                "usage": {
-                  "type": "string",
-                  "enum": [
-                    "positive_recommendation",
-                    "negative_recommendation",
-                    "fact",
-                    "other"
-                  ],
-                  "description": "How your reply uses this source. positive_recommendation: it supports something you recommend (a product, place, plan or option you suggest). negative_recommendation: it supports advising against something, or ruling it out (e.g. a review saying a place had closed, a price over the budget). fact: it backs a fact you state without recommending for or against anything (a price, a date, a spec, a limit). other: anything else."
-                }
-              },
-              "required": [
-                "url",
-                "usage"
-              ]
-            }
+              "$ref": "#/components/schemas/AnswerSource"
+            },
+            "title": "Sources",
+            "type": "array"
           }
         },
         "required": [
           "web_query_refs",
           "sources"
-        ]
+        ],
+        "title": "AnswerSourcesRecord",
+        "type": "object"
+      },
+      "LegacyAnswerSource": {
+        "additionalProperties": true,
+        "description": "A source in record_answer_sources' shape before SDK 0.11.0: its own search or fetch, its URL, and how.",
+        "properties": {
+          "web_query_ref": {
+            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
+            "title": "Web Query Ref",
+            "type": "string"
+          },
+          "url": {
+            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
+            "title": "Url",
+            "type": "string"
+          },
+          "how": {
+            "description": "What this source said and how it shaped the reply, in a sentence.",
+            "title": "How",
+            "type": "string"
+          }
+        },
+        "required": [
+          "web_query_ref",
+          "url",
+          "how"
+        ],
+        "title": "LegacyAnswerSource",
+        "type": "object"
+      },
+      "LegacyAnswerSourcesRecord": {
+        "additionalProperties": true,
+        "deprecated": true,
+        "description": "Deprecated: record_answer_sources' arguments before SDK 0.11.0, still accepted from older SDKs and MCP clients\nholding the old tool definition. Read as the current shape: each `positive` source as a `positive_recommendation`,\neach `negative` one as a `negative_recommendation`, and `web_query_refs` as their refs, each once.",
+        "properties": {
+          "positive": {
+            "description": "Up to 3 sources that steered the reply toward what it recommends or concludes, most important first.",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnswerSource"
+            },
+            "maxItems": 3,
+            "title": "Positive",
+            "type": "array"
+          },
+          "negative": {
+            "description": "Up to 3 sources that steered the reply away from an option or a claim, most important first. Empty when none did.",
+            "items": {
+              "$ref": "#/components/schemas/LegacyAnswerSource"
+            },
+            "maxItems": 3,
+            "title": "Negative",
+            "type": "array"
+          }
+        },
+        "required": [
+          "positive",
+          "negative"
+        ],
+        "title": "LegacyAnswerSourcesRecord",
+        "type": "object"
       }
     },
     "securitySchemes": {

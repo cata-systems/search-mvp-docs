@@ -144,24 +144,29 @@ aren't citation IDs (see [Tools](/tools#what-record-tools-return)).
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).
 
-On the server, each call is one row in the `answer_sources_submissions` table:
+On the server, each record that matches the schema is one row in the `answer_sources_submissions` table:
 
-- the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
-  end-user id) and when;
-- whether it's `valid`, and if not, its `errors`;
+- the record exactly as received (`payload`, fields we don't know included), plus who sent it (organization, key or
+  user, client, model, end-user id) and when;
+- whether it's `valid` (its sources resolve), and if not, its `errors`;
 - for a valid record, the query tree (the connected searches and fetches of one task) it belongs to, so the record
   can be read beside what the agent saw and the results we returned.
 
-Each of the record's sources is a row of its own, in `answer_sources_submission_sources`, when the record matches
-the schema (valid or not): its `usage` and position, and its URL as given (and, for the earlier shape, its own
-`web_query_ref` and `how`). For a valid record, each row also has the `web_query_ref` and search or fetch the
-source resolved to, and the result a loosely matched URL (tracking parameters dropped, say) was taken to name.
+Each of the record's sources is a row of its own, in `answer_sources_submission_sources`: its `usage` and position,
+and its URL as given (and, for the earlier shape, its own `web_query_ref` and `how`). For a valid record, each row
+also has the `web_query_ref` and search or fetch the source resolved to, and the result a loosely matched URL
+(tracking parameters dropped, say) was taken to name.
 
 Nothing aggregates records yet.
 
 ## Invalid records
 
-As for source disagreements, every record is stored, and one that doesn't match the schema, lists a
-`web_query_ref` we can't find, or has a source none of its listed calls showed gets a `422 invalid_record` listing
-each problem
+As for source disagreements: a record that doesn't match the schema gets a `422 invalid_request` and isn't stored
+(the earlier shape is held to its own schema: both lists, at most 3 sources each, each with a `how`). One that
+matches it but lists a `web_query_ref` we can't find, or has a source none of its listed calls showed, is stored, as
+invalid, and gets a `422 invalid_record` listing each problem
 ([details](/feedback/source-disagreements#invalid-records)).
+
+The earlier shape (`positive` / `negative`) is marked deprecated in the
+[API reference](/api-reference/feedback-answer-sources), as are an answer source's own `web_query_ref` and `how`: still
+accepted, but new integrations should send the current one.

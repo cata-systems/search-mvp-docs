@@ -167,29 +167,31 @@ the same acknowledgement to the model whether or not the record was valid
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).
 
-On the server, each call is one row in the `source_disagreement_submissions` table:
+On the server, each record that matches the schema is one row in the `source_disagreement_submissions` table:
 
-- the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
-  end-user id) and when;
-- whether it's `valid`, and if not, its `errors`;
+- the record exactly as received (`payload`, fields we don't know included), plus who sent it (organization, key or
+  user, client, model, end-user id) and when;
+- whether it's `valid` (its sources resolve), and if not, its `errors`;
 - for a valid record, the query tree (the connected searches and fetches of one task) it belongs to, so the record
   can be read beside what the agent saw and the results we returned;
-- the record's own fields as columns: the `fact` and whether the user prompted it (`prompted_by_user`), when the
-  record matches the schema (valid or not; a record that doesn't has none of them).
+- the record's own fields as columns: the `fact` and whether the user prompted it (`prompted_by_user`).
 
-Each of the record's sources is a row of its own, in `source_disagreement_submission_sources`, when the record
-matches the schema (valid or not): which list it's in (`went_with`, `supported_by` or `set_aside`) and where, its
-URL and ID as given; what it says, and why the agent went with it or set it aside (and for what `reason`). For a
-valid record, each row also links the search or fetch the source resolved to, and the result a loosely matched URL
-(tracking parameters dropped, say) was taken to name.
+Each of the record's sources is a row of its own, in `source_disagreement_submission_sources`: which list it's in
+(`went_with`, `supported_by` or `set_aside`) and where, its URL and ID as given; what it says, and why the agent went
+with it or set it aside (and for what `reason`). For a valid record, each row also links the search or fetch the
+source resolved to, and the result a loosely matched URL (tracking parameters dropped, say) was taken to name.
 
 Nothing aggregates records yet.
 
 ## Invalid records
 
-Every record is stored, even an invalid one. One that doesn't match the schema, or cites a source we can't
-find among your searches' results and fetched pages, gets a `422 invalid_record` whose `details.errors` lists
-each problem with a JSON pointer into the record:
+A record that doesn't match the schema (a missing field, a wrong type or enum value, or not an object at all) is
+refused like any bad request body: a `422 invalid_request` whose `details.errors` points at each problem
+(`/record/set_aside/0/reason`), and it isn't stored. Fields the schema doesn't know are fine: they're kept.
+
+A record that matches the schema but cites a source we can't find among your searches' results and fetched pages is
+stored, as invalid, and gets a `422 invalid_record` whose `details.errors` lists each problem with a JSON pointer
+into the record:
 
 ```json
 {

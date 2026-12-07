@@ -17,15 +17,18 @@ Every error has the same JSON shape, whatever the status:
 ```
 
 Branch on `code` (stable) and `retryable`; `message` is for people and models and may change. `details`
-appears when there's more to say, e.g. validation errors as `{"errors": [{"path", "message"}]}`.
+appears when there's more to say: `invalid_request` and `invalid_record` list each problem as
+`{"errors": [{"path", "message"}]}` (`invalid_record` also gives the stored record's `submission_id`), and
+`fetch_failed` gives the page's `upstream_status` and `upstream_message`. Other codes may add details later, and
+these may gain keys: ignore keys you don't know.
 
 | Status | `code` | Retryable | Meaning |
 |---|---|---|---|
 | 400 | `invalid_request` | no | A parameter is out of range or malformed. |
 | 401 | `unauthorized` | no | Missing, unknown or revoked API key. |
 | 413 | `record_too_large` | no | The feedback record is over 64 KB ([size limits](/limits#size-limits)). |
-| 422 | `invalid_request` | no | The body doesn't match the schema (`details.errors` says where). |
-| 422 | `invalid_record` | no | A feedback record is malformed or cites a source we can't find. It was stored. See [Invalid records](/feedback/source-disagreements#invalid-records). |
+| 422 | `invalid_request` | no | The body doesn't match the schema (`details.errors` says where), a feedback record included (e.g. `/record/sources/0/url`); not stored. |
+| 422 | `invalid_record` | no | A feedback record matches the schema but cites a source we can't find. It was stored. See [Invalid records](/feedback/source-disagreements#invalid-records). |
 | 422 | `fetch_failed` | no | The page couldn't be read: the site blocked it, it doesn't exist, or it has no readable text. |
 | 429 | `rate_limited` | yes | Over your [rate limit](/limits#rate-limits); wait `retry_after_seconds`. |
 | 500 | `internal_error` | yes | Our bug. Retry, and tell us the `request_id` if it persists. |

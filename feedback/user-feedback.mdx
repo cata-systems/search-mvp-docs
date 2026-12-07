@@ -205,24 +205,23 @@ the same acknowledgement to the model whether or not the record was valid
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).
 
-On the server, each call is one row in the `user_feedback_submissions` table:
+On the server, each record that matches the schema is one row in the `user_feedback_submissions` table:
 
-- the record exactly as received (`payload`), plus who sent it (organization, key or user, client, model,
-  end-user id) and when;
-- whether it's `valid`, and if not, its `errors`;
+- the record exactly as received (`payload`, fields we don't know included), plus who sent it (organization, key or
+  user, client, model, end-user id) and when;
+- whether it's `valid` (its sources resolve), and if not, its `errors`;
 - for a valid record, the query tree (the connected searches and fetches of one task) it belongs to, so the record
   can be read beside what the agent saw and the results we returned;
-- the record's own fields as columns: the `signal`, `issue`, `verdict`, `cause` and `finding`, when the record
-  matches the schema (valid or not; a record that doesn't has none of them).
+- the record's own fields as columns: the `signal`, `issue`, `verdict`, `cause` and `finding`.
 
-Each of the record's sources is a row of its own, in `user_feedback_submission_sources`, when the record matches the
-schema (valid or not): which list it's in (`about` or `better`) and where, its URL and ID as given. For a valid
-record, each row also links the search or fetch the source resolved to, and the result a loosely matched URL
-(tracking parameters dropped, say) was taken to name.
+Each of the record's sources is a row of its own, in `user_feedback_submission_sources`: which list it's in (`about`
+or `better`) and where, its URL and ID as given. For a valid record, each row also links the search or fetch the
+source resolved to, and the result a loosely matched URL (tracking parameters dropped, say) was taken to name.
 
 Nothing aggregates records yet.
 
 ## Invalid records
 
-As for source disagreements, every record is stored, and one that doesn't match the schema or cites a source we
-can't find gets a `422 invalid_record` listing each problem ([details](/feedback/source-disagreements#invalid-records)).
+As for source disagreements: a record that doesn't match the schema gets a `422 invalid_request` and isn't stored;
+one that matches it but cites a source we can't find is stored, as invalid, and gets a `422 invalid_record` listing
+each problem ([details](/feedback/source-disagreements#invalid-records)).
