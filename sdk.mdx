@@ -13,37 +13,39 @@ glue:
 - **Tool definitions**: `web_search`, `web_fetch` and the record tools (`record_source_disagreement`,
   `record_user_feedback`, `record_answer_sources`), with the descriptions the MCP tools use, in Anthropic,
   OpenAI Chat Completions and OpenAI Responses formats. You choose which record tools to offer.
-- **`run_tool_call`**: maps a model's tool call to an API request and returns model-ready text: results with
-  their search's `web_query_ref`, page text with its own `web_query_ref`, and errors as messages the model can act
-  on.
-- **A client** (sync and async) with timeouts, and typed errors carrying the API's `code` and `retryable`.
+- **Tools bound to the client**: `client.tools(tool_set)` gives the definitions for your model, and turns the
+  model's tool calls into API requests, returning model-ready text: results with their search's `web_query_ref`,
+  page text with its own `web_query_ref`, and errors as messages the model can act on.
+- **A client** (sync and async) with timeouts, responses as Pydantic models, and typed errors carrying the API's
+  `code` and `retryable`.
+- **A fake API for your tests** (`search_mvp_sdk.testing`), so your agent loop runs through the SDK offline.
 
 ```python
-from search_mvp_sdk import SearchClient, ToolSet, run_tool_call, tools
+from search_mvp_sdk import SearchClient, ToolSet, tools
 
 client = SearchClient()  # reads SEARCH_MVP_API_KEY from the environment
-tool_set = ToolSet.of(tools.search, tools.fetch, tools.feedback.record_source_disagreement)
-model_tools = tool_set.anthropic  # or tool_set.openai / tool_set.openai_responses
+search_tools = client.tools(ToolSet.of(tools.search, tools.fetch, tools.feedback.record_source_disagreement))
+model_tools = search_tools.anthropic  # or search_tools.openai / search_tools.openai_responses
 
-# In your agent loop, for each tool call the model makes:
-text = run_tool_call(
-    call.name, call.arguments, client, tools=tool_set, client_model="claude-opus-5-5", user_id=end_user_uuid
-)
+# In your agent loop, after each model turn: the replies to every call of ours, in the provider's shape
+results = search_tools.handle_anthropic(response, user_id=end_user_uuid)
+# or one call at a time
+text = search_tools.run(call.name, call.arguments, client_model="claude-opus-5-5", user_id=end_user_uuid)
 ```
 
 `ToolSet.of` takes `tools.search` and `tools.fetch` (both required) and any of `tools.feedback`'s record tools:
 `record_source_disagreement`, `record_user_feedback` and `record_answer_sources`. The set builds what the model
 sees from the tools in it: the reminder after search results names only its record tools, and no description
-mentions a tool the set doesn't offer. Pass the same set as `tools=` to `run_tool_call` and the per-provider
-helpers. `ALL_TOOLS` is every tool the SDK has; it grows when a new SDK version adds one. `record_answer_sources`
-costs a model call per reply ([why](/feedback/answer-sources)).
+mentions a tool the set doesn't offer. Bind the set you offer the model and answer its calls through that object.
+`ALL_TOOLS` (what `client.tools()` binds by default) is every tool the SDK has; it grows when a new SDK version
+adds one. `record_answer_sources` costs a model call per reply ([why](/feedback/answer-sources)).
 
-Every call `run_tool_call` makes sends the set's id as `X-Search-Tool-Set`, so we can tell which tool
+Every call the bound tools make sends the set's id as `X-Search-Tool-Set`, so we can tell which tool
 descriptions your model saw. To name your app, pass `client=` once to `SearchClient` (e.g.
 `SearchClient(client="my-agent/1.2")`); it's sent as `X-Search-Client`, exactly as you give it.
 
-`client_model` is optional: the model making the calls, as its provider names it. The per-provider helpers
-(`handle_tool_calls`, `handle_tool_use`) fill it in from the model's response.
+`client_model` is optional: the model making the calls, as its provider names it. The `handle_anthropic`,
+`handle_openai` and `handle_openai_responses` methods fill it in from the model's response.
 
 `user_id` is optional too: an opaque id you assign to the end user the calls are made for, such as a UUID,
 1 to 64 letters, digits, underscores and hyphens. Never send an email address, phone number, username or
