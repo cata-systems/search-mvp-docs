@@ -129,7 +129,7 @@ work the same way.
 |---|---|
 | `X-Request-Timeout: <seconds>` | Your own deadline for this request (at most 30 s, the server's limit). Past it the server stops working on the request and answers `503 request_timeout`. |
 | `User-Agent` or `X-Search-Client` | Names your client in our logs, e.g. `my-agent/1.2`. Helps us debug with you. |
-| `X-Search-Tool-Set` | Names the tool definitions your model was given, if you version them, e.g. `my-tools-v3` (letters, digits and `. _ : + -`, up to 200). The Python SDK sends its tool set's id. |
+| `X-Search-Tool-Set` | Names the tool definitions your model was given, if you version them, e.g. `my-tools-v3` (letters, digits and `. _ : + -`, up to 512). The Python SDK sends its tool set's id. |
 
 Every response has an `X-Request-Id` header (and `request_id` in the body). Include it when you report a
 problem.
