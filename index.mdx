@@ -25,7 +25,7 @@ search-mvp is invite-only during early access. Ask the person who invited you to
     Add the server to ChatGPT, Codex, Claude, Cursor, VS Code or another MCP client, and sign in. No key to manage.
   </Card>
   <Card title="API: for programs" icon="code" href="/quickstart-api">
-    Call `POST /api/v1/search`, `/fetch` and `/feedback/…` from your own agent with an API key.
+    Call `POST /v1/search`, `/fetch` and `/feedback/…` from your own agent with an API key.
   </Card>
 </CardGroup>
 
@@ -34,7 +34,7 @@ account it was issued for (yours, or a team's).
 
 <Tip>
 Setting this up with a coding agent? Point it at
-[`/docs/llms-full.txt`](https://search-mvp.aligningtechnologies.com/docs/llms-full.txt): all of these docs as
+[`/docs/llms-full.txt`](https://cata.sh/docs/llms-full.txt): all of these docs as
 one plain-text file.
 </Tip>
 
@@ -42,11 +42,11 @@ one plain-text file.
 
 | | MCP tool | API endpoint |
 |---|---|---|
-| Search the web: up to 10 results, each with an excerpt | `web_search` | [`POST /api/v1/search`](/api-reference/search) |
-| Read one page's text | `web_fetch` | [`POST /api/v1/fetch`](/api-reference/fetch) |
-| Record a disagreement between sources | `record_source_disagreement` | [`POST /api/v1/feedback/source-disagreements`](/api-reference/feedback-source-disagreements) |
-| Record the user's pushback on a source or result | `record_user_feedback` | [`POST /api/v1/feedback/user-feedback`](/api-reference/feedback-user-feedback) |
-| Record which sources shaped a reply | `record_answer_sources` | [`POST /api/v1/feedback/answer-sources`](/api-reference/feedback-answer-sources) |
+| Search the web: up to 10 results, each with an excerpt | `web_search` | [`POST /v1/search`](/api-reference/search) |
+| Read one page's text | `web_fetch` | [`POST /v1/fetch`](/api-reference/fetch) |
+| Record a disagreement between sources | `record_source_disagreement` | [`POST /v1/feedback/source-disagreements`](/api-reference/feedback-source-disagreements) |
+| Record the user's pushback on a source or result | `record_user_feedback` | [`POST /v1/feedback/user-feedback`](/api-reference/feedback-user-feedback) |
+| Record which sources shaped a reply | `record_answer_sources` | [`POST /v1/feedback/answer-sources`](/api-reference/feedback-answer-sources) |
 
 ## What we keep
 

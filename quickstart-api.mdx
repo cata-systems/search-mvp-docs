@@ -6,7 +6,7 @@ description: "Search, fetch and record feedback from your own agent with an API 
 The API is JSON over HTTPS at:
 
 ```
-https://search-mvp.aligningtechnologies.com/api/v1
+https://api.cata.sh/v1
 ```
 
 ## Authentication
@@ -28,7 +28,7 @@ export SEARCH_MVP_API_KEY="smvp_…"
 ## Search
 
 ```bash
-curl https://search-mvp.aligningtechnologies.com/api/v1/search \
+curl https://api.cata.sh/v1/search \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"query": "Trestle San Francisco prix fixe menu price", "max_results": 5}'
@@ -56,7 +56,7 @@ Keep the search's `web_query_ref`. When a later search or fetch builds on this o
 ## Fetch a page
 
 ```bash
-curl https://search-mvp.aligningtechnologies.com/api/v1/fetch \
+curl https://api.cata.sh/v1/fetch \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"url": "https://trestlesf.com/menu", "max_chars": 20000, "following_up_on": ["464394922"]}'
@@ -87,7 +87,7 @@ arguments). For a source disagreement, when sources disagree about a fact and yo
 send which one and why:
 
 ```bash
-curl https://search-mvp.aligningtechnologies.com/api/v1/feedback/source-disagreements \
+curl https://api.cata.sh/v1/feedback/source-disagreements \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -120,7 +120,7 @@ curl https://search-mvp.aligningtechnologies.com/api/v1/feedback/source-disagree
 Each source must be a result of one of your searches from the last 7 days (that search's `web_query_ref` and
 the URL), or a page you fetched in that time (that fetch's `web_query_ref` and the URL). See [Source disagreements](/feedback/source-disagreements) for
 when to record one and a full worked example. [User feedback](/feedback/user-feedback)
-(`/api/v1/feedback/user-feedback`) and [answer sources](/feedback/answer-sources) (`/api/v1/feedback/answer-sources`)
+(`/v1/feedback/user-feedback`) and [answer sources](/feedback/answer-sources) (`/v1/feedback/answer-sources`)
 work the same way.
 
 ## Optional headers

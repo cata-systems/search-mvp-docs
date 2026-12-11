@@ -6,7 +6,7 @@ description: "Add search-mvp to ChatGPT, Codex, Claude, Cursor, VS Code or anoth
 The MCP server is at:
 
 ```
-https://search-mvp.aligningtechnologies.com/mcp
+https://mcp.cata.sh/mcp
 ```
 
 It uses the standard remote transport (Streamable HTTP) and OAuth sign-in, so any MCP client that supports
@@ -26,7 +26,7 @@ Before you start, make sure your email address has been invited. You must sign i
       <Step title="Add a custom MCP server">
         On the web, open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then
         **Add custom MCP server**. Name it `search-mvp` and set the **Server URL** to
-        `https://search-mvp.aligningtechnologies.com/mcp`.
+        `https://mcp.cata.sh/mcp`.
       </Step>
       <Step title="Choose OAuth">
         Set authentication to **OAuth** and leave the client credentials empty: ChatGPT registers itself
@@ -53,12 +53,12 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add the server">
         ```bash
-        codex mcp add search-mvp --url https://search-mvp.aligningtechnologies.com/mcp
+        codex mcp add search-mvp --url https://mcp.cata.sh/mcp
         ```
         Or add it to `~/.codex/config.toml` yourself:
         ```toml
         [mcp_servers.search-mvp]
-        url = "https://search-mvp.aligningtechnologies.com/mcp"
+        url = "https://mcp.cata.sh/mcp"
         ```
       </Step>
       <Step title="Sign in">
@@ -80,7 +80,7 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add the server">
         ```bash
-        claude mcp add --transport http --scope user search-mvp https://search-mvp.aligningtechnologies.com/mcp
+        claude mcp add --transport http --scope user search-mvp https://mcp.cata.sh/mcp
         ```
         `--transport http` tells Claude Code this is a remote server URL, not a local command to run.
         `--scope user` makes it available in every project; leave it off to add it to the current project only.
@@ -103,7 +103,7 @@ Before you start, make sure your email address has been invited. You must sign i
       <Step title="Add a custom connector">
         Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), choose **Add**, then
         **Add custom connector**. Name it `search-mvp`, enter the URL
-        `https://search-mvp.aligningtechnologies.com/mcp`, and choose **Continue**.
+        `https://mcp.cata.sh/mcp`, and choose **Continue**.
       </Step>
       <Step title="Connect and sign in">
         Keep the default sign-in options and choose **Add**, then **Connect**. A sign-in page opens; sign in
@@ -127,7 +127,7 @@ Before you start, make sure your email address has been invited. You must sign i
     {
       "mcpServers": {
         "search-mvp": {
-          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+          "url": "https://mcp.cata.sh/mcp"
         }
       }
     }
@@ -139,7 +139,7 @@ Before you start, make sure your email address has been invited. You must sign i
 
   <Tab title="VS Code" icon="/images/mcp-clients/vscode.svg">
     Run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter
-    `https://search-mvp.aligningtechnologies.com/mcp` with the ID `search-mvp`.
+    `https://mcp.cata.sh/mcp` with the ID `search-mvp`.
 
     Or add it to `.vscode/mcp.json` in your project. Note the `servers` key and `"type": "http"`, which differ
     from most other clients:
@@ -149,7 +149,7 @@ Before you start, make sure your email address has been invited. You must sign i
       "servers": {
         "search-mvp": {
           "type": "http",
-          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+          "url": "https://mcp.cata.sh/mcp"
         }
       }
     }
@@ -165,7 +165,7 @@ Before you start, make sure your email address has been invited. You must sign i
     {
       "mcpServers": {
         "search-mvp": {
-          "url": "https://search-mvp.aligningtechnologies.com/mcp"
+          "url": "https://mcp.cata.sh/mcp"
         }
       }
     }
@@ -196,7 +196,7 @@ Before you start, make sure your email address has been invited. You must sign i
       "mcpServers": {
         "search-mvp": {
           "command": "npx",
-          "args": ["-y", "mcp-remote", "https://search-mvp.aligningtechnologies.com/mcp"]
+          "args": ["-y", "mcp-remote", "https://mcp.cata.sh/mcp"]
         }
       }
     }

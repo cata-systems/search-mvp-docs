@@ -6,7 +6,7 @@
     "description": ""
   },
   "paths": {
-    "/api/v1/search": {
+    "/v1/search": {
       "post": {
         "operationId": "search_mvp_src_api_core_search",
         "summary": "Search",
@@ -94,7 +94,7 @@
         ]
       }
     },
-    "/api/v1/fetch": {
+    "/v1/fetch": {
       "post": {
         "operationId": "search_mvp_src_api_core_fetch",
         "summary": "Fetch",
@@ -182,7 +182,7 @@
         ]
       }
     },
-    "/api/v1/feedback/source-disagreements": {
+    "/v1/feedback/source-disagreements": {
       "post": {
         "operationId": "search_mvp_src_api_feedback_source_disagreement",
         "summary": "Source Disagreement",
@@ -260,7 +260,7 @@
         ]
       }
     },
-    "/api/v1/feedback/user-feedback": {
+    "/v1/feedback/user-feedback": {
       "post": {
         "operationId": "search_mvp_src_api_feedback_user_feedback",
         "summary": "User Feedback",
@@ -338,7 +338,7 @@
         ]
       }
     },
-    "/api/v1/feedback/answer-sources": {
+    "/v1/feedback/answer-sources": {
       "post": {
         "operationId": "search_mvp_src_api_feedback_answer_sources",
         "summary": "Answer Sources",
@@ -1534,7 +1534,7 @@
   },
   "servers": [
     {
-      "url": "https://search-mvp.aligningtechnologies.com"
+      "url": "https://api.cata.sh"
     }
   ]
 }

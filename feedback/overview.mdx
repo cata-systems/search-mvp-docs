@@ -40,9 +40,9 @@ has its own tool and its own endpoint:
 
 | Kind | Tool | Endpoint |
 |---|---|---|
-| [Source disagreements](/feedback/source-disagreements): sources disagree about a fact, and the agent records which one it went with and why | `record_source_disagreement` | `POST /api/v1/feedback/source-disagreements` |
-| [User feedback](/feedback/user-feedback): the user pushed back on a source or result, and the agent records what checking found | `record_user_feedback` | `POST /api/v1/feedback/user-feedback` |
-| [Answer sources](/feedback/answer-sources): once per reply, every source the answer uses and how it uses each one | `record_answer_sources` | `POST /api/v1/feedback/answer-sources` |
+| [Source disagreements](/feedback/source-disagreements): sources disagree about a fact, and the agent records which one it went with and why | `record_source_disagreement` | `POST /v1/feedback/source-disagreements` |
+| [User feedback](/feedback/user-feedback): the user pushed back on a source or result, and the agent records what checking found | `record_user_feedback` | `POST /v1/feedback/user-feedback` |
+| [Answer sources](/feedback/answer-sources): once per reply, every source the answer uses and how it uses each one | `record_answer_sources` | `POST /v1/feedback/answer-sources` |
 
 Over MCP your agent gets all three. With the [SDK](/sdk) you choose which to offer your model; search and fetch
 always come with them.

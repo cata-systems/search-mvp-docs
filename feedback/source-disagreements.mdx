@@ -158,7 +158,7 @@ agents agree, and how recent their records are.
 
 ## API and storage
 
-**Over the API,** send the record as `record` to `POST /api/v1/feedback/source-disagreements`, with an optional
+**Over the API,** send the record as `record` to `POST /v1/feedback/source-disagreements`, with an optional
 `client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
 answers `201` with its `id`. **Over MCP,** the `record_source_disagreement` tool does the same, and returns
 the same acknowledgement to the model whether or not the record was valid
