@@ -1,6 +1,6 @@
 ---
 title: "Quickstart: MCP"
-description: "Add search-mvp to ChatGPT, Codex, Claude, Cursor, VS Code or another MCP client."
+description: "Add Cata Search to ChatGPT, Codex, Claude, Cursor, VS Code or another MCP client."
 ---
 
 The MCP server is at:
@@ -16,6 +16,12 @@ remote servers can connect. There's no API key to configure: the first connectio
 Before you start, make sure your email address has been invited. You must sign in with **that exact address**.
 </Note>
 
+<Tip>
+Added it before, as `search-mvp` or at `https://search-mvp.aligningtechnologies.com/mcp`? Remove that server
+and add it again with the steps below. The old address still works for now, but the new one needs its own
+sign-in, and the [custom instructions](#custom-instructions) refer to it by the name **Cata Search**.
+</Tip>
+
 ## Install
 
 <Tabs>
@@ -25,7 +31,7 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add a custom MCP server">
         On the web, open [chatgpt.com/plugins](https://chatgpt.com/plugins), select **+**, then
-        **Add custom MCP server**. Name it `search-mvp` and set the **Server URL** to
+        **Add custom MCP server**. Name it `Cata Search` and set the **Server URL** to
         `https://mcp.cata.sh/mcp`.
       </Step>
       <Step title="Choose OAuth">
@@ -37,7 +43,7 @@ Before you start, make sure your email address has been invited. You must sign i
         email (see [Signing in](#signing-in)).
       </Step>
       <Step title="Use it in a chat">
-        Type `@` in the message box and pick **search-mvp**, then ask something that needs a search.
+        Type `@` in the message box and pick **Cata Search**, then ask something that needs a search.
       </Step>
     </Steps>
 
@@ -53,23 +59,23 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add the server">
         ```bash
-        codex mcp add search-mvp --url https://mcp.cata.sh/mcp
+        codex mcp add cata-search --url https://mcp.cata.sh/mcp
         ```
         Or add it to `~/.codex/config.toml` yourself:
         ```toml
-        [mcp_servers.search-mvp]
+        [mcp_servers.cata-search]
         url = "https://mcp.cata.sh/mcp"
         ```
       </Step>
       <Step title="Sign in">
         ```bash
-        codex mcp login search-mvp
+        codex mcp login cata-search
         ```
         A browser opens; sign in with your invited email. On a machine without a browser, add `--no-browser`
         and paste the redirect URL back into the terminal.
       </Step>
       <Step title="Check it">
-        In Codex, run `/mcp`: **search-mvp** should be listed with `web_search` and `web_fetch`.
+        In Codex, run `/mcp`: **cata-search** should be listed with `web_search` and `web_fetch`.
       </Step>
     </Steps>
   </Tab>
@@ -80,13 +86,13 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add the server">
         ```bash
-        claude mcp add --transport http --scope user search-mvp https://mcp.cata.sh/mcp
+        claude mcp add --transport http --scope user cata-search https://mcp.cata.sh/mcp
         ```
         `--transport http` tells Claude Code this is a remote server URL, not a local command to run.
         `--scope user` makes it available in every project; leave it off to add it to the current project only.
       </Step>
       <Step title="Sign in">
-        In Claude Code, run `/mcp`, choose **search-mvp**, then **Authenticate**. A browser opens; sign in
+        In Claude Code, run `/mcp`, choose **cata-search**, then **Authenticate**. A browser opens; sign in
         with your invited email.
       </Step>
       <Step title="Try it">
@@ -102,7 +108,7 @@ Before you start, make sure your email address has been invited. You must sign i
     <Steps>
       <Step title="Add a custom connector">
         Open [claude.ai/customize/connectors](https://claude.ai/customize/connectors), choose **Add**, then
-        **Add custom connector**. Name it `search-mvp`, enter the URL
+        **Add custom connector**. Name it `Cata Search`, enter the URL
         `https://mcp.cata.sh/mcp`, and choose **Continue**.
       </Step>
       <Step title="Connect and sign in">
@@ -110,7 +116,7 @@ Before you start, make sure your email address has been invited. You must sign i
         with your invited email.
       </Step>
       <Step title="Turn it on in a chat">
-        In a conversation, select **+**, find **search-mvp** under **Connectors**, and switch it on.
+        In a conversation, select **+**, find **Cata Search** under **Connectors**, and switch it on.
       </Step>
     </Steps>
 
@@ -126,20 +132,20 @@ Before you start, make sure your email address has been invited. You must sign i
     ```json
     {
       "mcpServers": {
-        "search-mvp": {
+        "cata-search": {
           "url": "https://mcp.cata.sh/mcp"
         }
       }
     }
     ```
 
-    Then open **Settings → MCP**: **search-mvp** shows a **Login** button the first time. Choose it and sign in
+    Then open **Settings → MCP**: **cata-search** shows a **Login** button the first time. Choose it and sign in
     with your invited email.
   </Tab>
 
   <Tab title="VS Code" icon="/images/mcp-clients/vscode.svg">
     Run **MCP: Add Server** from the Command Palette, choose **HTTP**, and enter
-    `https://mcp.cata.sh/mcp` with the ID `search-mvp`.
+    `https://mcp.cata.sh/mcp` with the ID `cata-search`.
 
     Or add it to `.vscode/mcp.json` in your project. Note the `servers` key and `"type": "http"`, which differ
     from most other clients:
@@ -147,7 +153,7 @@ Before you start, make sure your email address has been invited. You must sign i
     ```json
     {
       "servers": {
-        "search-mvp": {
+        "cata-search": {
           "type": "http",
           "url": "https://mcp.cata.sh/mcp"
         }
@@ -164,7 +170,7 @@ Before you start, make sure your email address has been invited. You must sign i
     ```json
     {
       "mcpServers": {
-        "search-mvp": {
+        "cata-search": {
           "url": "https://mcp.cata.sh/mcp"
         }
       }
@@ -194,7 +200,7 @@ Before you start, make sure your email address has been invited. You must sign i
     ```json
     {
       "mcpServers": {
-        "search-mvp": {
+        "cata-search": {
           "command": "npx",
           "args": ["-y", "mcp-remote", "https://mcp.cata.sh/mcp"]
         }
@@ -215,13 +221,14 @@ do the same as before.
 
 ## Custom instructions
 
-Clients that have their own built-in web search, like ChatGPT, tend to use it instead of search-mvp, even
-when search-mvp is connected and switched on. The built-in tool is always there, the model has been trained
-to use it, and to the model search-mvp is just another plugin. Mentioning `@search-mvp` helps for a single
+Clients that have their own built-in web search, like ChatGPT, tend to use it instead of Cata Search, even
+when Cata Search is connected and switched on. The built-in tool is always there, the model has been trained
+to use it, and to the model Cata Search is just another plugin. Picking it with `@` helps for a single
 message, but the model often goes back to its built-in search later in the conversation.
 
-Standing custom instructions are the most reliable way we've found to make search-mvp the default. In
-ChatGPT, open **Settings → Personalization → Custom instructions** and add:
+Standing custom instructions are the most reliable way we've found to make Cata Search the default. In
+ChatGPT, open **Settings → Personalization → Custom instructions** and add the text below. It refers to the
+server as **Cata Search**: if you named it something else when you added it, use that name instead.
 
 <Info>
 ```markdown
@@ -229,11 +236,11 @@ ChatGPT, open **Settings → Personalization → Custom instructions** and add:
 
 Whenever a request requires internet research or external information:
 
-1. Before initiating any search, discover the available Search-MVP tools.
-2. Use Search-MVP as the primary search mechanism, not the native web search tool.
+1. Before initiating any search, discover the available Cata Search tools.
+2. Use Cata Search as the primary search mechanism, not the native web search tool.
 3. Do not default to native web search merely because it is more readily accessible.
-4. Use native web search only if Search-MVP is unavailable, returns insufficient results, or a higher-priority instruction specifically requires native web search.
-5. When native web search is mandatory, still use Search-MVP as well, wherever permitted.
+4. Use native web search only if Cata Search is unavailable, returns insufficient results, or a higher-priority instruction specifically requires native web search.
+5. When native web search is mandatory, still use Cata Search as well, wherever permitted.
 
 Treat this as a standing operational instruction, not a casual preference. Apply it automatically without requiring reminders.
 ```
@@ -243,9 +250,9 @@ Treat this as a standing operational instruction, not a casual preference. Apply
 
 | What you see | What it means |
 |---|---|
-| `403` **not_invited**: "This user hasn't been invited to search-mvp…" | The email you signed in with isn't the invited one (or isn't verified). Sign in with the invited address, or ask for this one to be invited. |
+| `403` **not_invited**: "This user hasn't been invited to Cata Search…" | The email you signed in with isn't the invited one (or isn't verified). Sign in with the invited address, or ask for this one to be invited. |
 | The client keeps asking you to sign in | Your access was turned off, or the client didn't keep its sign-in. Remove and re-add the server. |
 | Tools don't appear | Check the server shows as connected (`/mcp` in Claude Code and Codex, the connector or plugin settings in Claude.ai and ChatGPT), and that it's switched on in the conversation. |
-| ChatGPT searches with its own web search instead of search-mvp | Add the [custom instructions](#custom-instructions). |
+| ChatGPT searches with its own web search instead of Cata Search | Add the [custom instructions](#custom-instructions). |
 | ChatGPT uses old tool names or arguments | ChatGPT caches tool definitions. Open the plugin's details page and choose **Refresh**. |
 | `mcp-remote` keeps opening the sign-in page | Clear its saved sign-in (`rm -rf ~/.mcp-auth`) and try again. |

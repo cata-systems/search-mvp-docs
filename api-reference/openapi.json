@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "search-mvp API",
+    "title": "Cata Search API",
     "version": "1",
     "description": ""
   },
