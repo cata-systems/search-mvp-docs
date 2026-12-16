@@ -1201,7 +1201,7 @@
         "properties": {
           "record": {
             "$ref": "#/components/schemas/UserFeedbackRecord",
-            "description": "What the user signalled, the sources it was about, what checking found, and better sources."
+            "description": "What the user signaled, the sources it was about, what checking found, and better sources."
           },
           "client_model": {
             "anyOf": [
@@ -1246,7 +1246,7 @@
         "description": "The user reacted to a source or result they were given (questioned it, said it was wrong, or wanted something\nelse), and what checking found. Never the user's words.",
         "properties": {
           "signal": {
-            "description": "What the user signalled. `disputed_fact`: they questioned something they were told (a fact, or an impression drawn from the sources). `said_result_wrong`: they said a link or result they were given is wrong or doesn't match what they asked for. `wanted_something_else`: they asked for a different seller, brand, site or kind of result.",
+            "description": "What the user signaled. `disputed_fact`: they questioned something they were told (a fact, or an impression drawn from the sources). `said_result_wrong`: they said a link or result they were given is wrong or doesn't match what they asked for. `wanted_something_else`: they asked for a different seller, brand, site or kind of result.",
             "enum": [
               "disputed_fact",
               "said_result_wrong",

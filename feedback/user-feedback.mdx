@@ -105,7 +105,7 @@ Then:
 
 | Field | |
 |---|---|
-| `signal` | What the user signalled: `disputed_fact`, `said_result_wrong` or `wanted_something_else`. |
+| `signal` | What the user signaled: `disputed_fact`, `said_result_wrong` or `wanted_something_else`. |
 | `about` | The sources or results the user reacted to, each `web_query_ref` and `url`. Empty if it wasn't about particular ones. |
 | `issue` | What fell short, said about the sources: the questioned claim as the source made it, or what the results lacked. |
 | `verdict` | What checking found about the source (below). |
@@ -199,7 +199,7 @@ sees.
 **Over the API,** send the record as `record` to `POST /v1/feedback/user-feedback`, with an optional
 `client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
 answers `201` with its `id`. **Over MCP,** the `record_user_feedback` tool does the same, and returns
-the same acknowledgement to the model whether or not the record was valid
+the same acknowledgment to the model whether or not the record was valid
 ([what it says](/tools#what-record-tools-return)).
 
 Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
