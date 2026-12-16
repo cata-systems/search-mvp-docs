@@ -395,7 +395,7 @@
             }
           }
         },
-        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nChecked as source disagreements are: a 422 `invalid_request` (not stored) if it doesn't match the schema, a 422\n`invalid_record` (stored as invalid) if a source doesn't resolve. The shape before SDK 0.11.0 (`positive` and\n`negative`, each source with its own web_query_ref and `how`) is deprecated but still accepted: its positive\nsources are read as positive_recommendation, its negative ones as negative_recommendation.",
+        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nChecked as source disagreements are: a 422 `invalid_request` (not stored) if it doesn't match the schema, a 422\n`invalid_record` (stored as invalid) if a source doesn't resolve.",
         "tags": [
           "feedback"
         ],
@@ -1336,13 +1336,6 @@
         "additionalProperties": true,
         "description": "A source the reply draws on: its URL, and how the reply uses it.",
         "properties": {
-          "web_query_ref": {
-            "default": "",
-            "deprecated": true,
-            "description": "Deprecated: a source in the shape before SDK 0.11.0 named its own search or fetch. Since then the record lists them once, in `web_query_refs`.",
-            "title": "Web Query Ref",
-            "type": "string"
-          },
           "url": {
             "description": "The source's URL: one of the results of a search in `web_query_refs`, or the page of a fetch there. Copy it as the response gave it; small slips are matched, and noted on the stored record.",
             "title": "Url",
@@ -1358,19 +1351,6 @@
             ],
             "title": "Usage",
             "type": "string"
-          },
-          "how": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "deprecated": true,
-            "description": "Deprecated: what the source said and how it shaped the reply, from the shape before SDK 0.11.0.",
-            "title": "How"
           }
         },
         "required": [
@@ -1384,16 +1364,8 @@
         "additionalProperties": false,
         "properties": {
           "record": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/AnswerSourcesRecord"
-              },
-              {
-                "$ref": "#/components/schemas/LegacyAnswerSourcesRecord"
-              }
-            ],
-            "description": "The searches and pages the reply drew on, and every source that directly contributes to it, each with how the reply uses it. The shape before SDK 0.11.0 (`positive` / `negative`) is deprecated, but still accepted and read as the current one.",
-            "title": "Record"
+            "$ref": "#/components/schemas/AnswerSourcesRecord",
+            "description": "The searches and pages the reply drew on, and every source that directly contributes to it, each with how the reply uses it."
           },
           "client_model": {
             "anyOf": [
@@ -1459,65 +1431,6 @@
           "sources"
         ],
         "title": "AnswerSourcesRecord",
-        "type": "object"
-      },
-      "LegacyAnswerSource": {
-        "additionalProperties": true,
-        "description": "A source in record_answer_sources' shape before SDK 0.11.0: its own search or fetch, its URL, and how.",
-        "properties": {
-          "web_query_ref": {
-            "description": "The `web_query_ref` of the search that returned this source, or of the fetch that read it, as that response gave it (e.g. `\"482913570\"`). Resolved against your organization's searches and fetches of the last 7 days.",
-            "title": "Web Query Ref",
-            "type": "string"
-          },
-          "url": {
-            "description": "The source's URL: one of that search's results, or the fetched page (as requested, or after redirects). Copy it as the response gave it; small slips are matched, and noted on the stored record.",
-            "title": "Url",
-            "type": "string"
-          },
-          "how": {
-            "description": "What this source said and how it shaped the reply, in a sentence.",
-            "title": "How",
-            "type": "string"
-          }
-        },
-        "required": [
-          "web_query_ref",
-          "url",
-          "how"
-        ],
-        "title": "LegacyAnswerSource",
-        "type": "object"
-      },
-      "LegacyAnswerSourcesRecord": {
-        "additionalProperties": true,
-        "deprecated": true,
-        "description": "Deprecated: record_answer_sources' arguments before SDK 0.11.0, still accepted from older SDKs and MCP clients\nholding the old tool definition. Read as the current shape: each `positive` source as a `positive_recommendation`,\neach `negative` one as a `negative_recommendation`, and `web_query_refs` as their refs, each once.",
-        "properties": {
-          "positive": {
-            "description": "Up to 3 sources that steered the reply toward what it recommends or concludes, most important first.",
-            "items": {
-              "$ref": "#/components/schemas/LegacyAnswerSource"
-            },
-            "maxItems": 3,
-            "title": "Positive",
-            "type": "array"
-          },
-          "negative": {
-            "description": "Up to 3 sources that steered the reply away from an option or a claim, most important first. Empty when none did.",
-            "items": {
-              "$ref": "#/components/schemas/LegacyAnswerSource"
-            },
-            "maxItems": 3,
-            "title": "Negative",
-            "type": "array"
-          }
-        },
-        "required": [
-          "positive",
-          "negative"
-        ],
-        "title": "LegacyAnswerSourcesRecord",
         "type": "object"
       }
     },

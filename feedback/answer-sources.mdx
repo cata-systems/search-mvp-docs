@@ -94,21 +94,11 @@ showed the same URL, the source is taken to come from the latest.
 
 The full schema is in the [API reference](/api-reference/feedback-answer-sources).
 
-### The earlier shape
-
-Before SDK 0.11.0 the tool took `positive` and `negative`: up to 3 sources each, each with its own
-`web_query_ref`, `url`, and `how` (a sentence on how it shaped the answer). The API still accepts that shape, from
-older SDKs and MCP clients holding the old tool definition, and reads it as the new one: each `positive` source as
-a `positive_recommendation` and each `negative` one as a `negative_recommendation`, resolved through its own
-`web_query_ref`, with its `how` kept. It's still held to its own rules: both lists, at most 3 sources each, each
-with a `how`. The record is stored as sent, and errors point into it as sent (`/negative/0/url`).
-
 ## Privacy
 
 An answer sources record holds sources: the searches and pages they came from, their URLs, and how the answer
-used each one. It doesn't hold the user's question or the agent's reply, and it has no free-text field (records
-in the earlier shape have `how`, a sentence about each source, which can carry some of the user's situation
-along). As with every record tool, the server stores the record as received and doesn't filter it.
+used each one. It doesn't hold the user's question or the agent's reply, and it has no free-text
+field. As with every record tool, the server stores the record as received and doesn't filter it.
 
 What's attached to a record is the same as for any call: your organization, the API key (or, over MCP, your
 account), the client name and model if sent, and your `user_id` for the end user if you send one. That's an
@@ -153,20 +143,17 @@ On the server, each record that matches the schema is one row in the `answer_sou
   can be read beside what the agent saw and the results we returned.
 
 Each of the record's sources is a row of its own, in `answer_sources_submission_sources`: its `usage` and position,
-and its URL as given (and, for the earlier shape, its own `web_query_ref` and `how`). For a valid record, each row
-also has the `web_query_ref` and search or fetch the source resolved to, and the result a loosely matched URL
-(tracking parameters dropped, say) was taken to name.
+and its URL as given. For a valid record, each row also has the `web_query_ref` and search or fetch the source
+resolved to, and the result a loosely matched URL (tracking parameters dropped, say) was taken to name.
 
 Nothing aggregates records yet.
 
 ## Invalid records
 
-As for source disagreements: a record that doesn't match the schema gets a `422 invalid_request` and isn't stored
-(the earlier shape is held to its own schema: both lists, at most 3 sources each, each with a `how`). One that
-matches it but lists a `web_query_ref` we can't find, or has a source none of its listed calls showed, is stored, as
-invalid, and gets a `422 invalid_record` listing each problem
+As for source disagreements: a record that doesn't match the schema gets a `422 invalid_request` and isn't
+stored. One that matches it but lists a `web_query_ref` we can't find, or has a source none of its listed calls
+showed, is stored, as invalid, and gets a `422 invalid_record` listing each problem
 ([details](/feedback/source-disagreements#invalid-records)).
 
-The earlier shape (`positive` / `negative`) is marked deprecated in the
-[API reference](/api-reference/feedback-answer-sources), as are an answer source's own `web_query_ref` and `how`: still
-accepted, but new integrations should send the current one.
+The tool's shape before SDK 0.11.0 (`positive` and `negative` lists) is no longer accepted. If you get a
+`422 invalid_request` saying `sources` is missing, update the SDK, or refresh the connector in your MCP client.
