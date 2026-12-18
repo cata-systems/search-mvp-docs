@@ -24,7 +24,8 @@ these may gain keys: ignore keys you don't know.
 
 | Status | `code` | Retryable | Meaning |
 |---|---|---|---|
-| 400 | `invalid_request` | no | A parameter is out of range or malformed. |
+| 400 | `invalid_request` | no | A parameter or header is out of range or malformed. |
+| 400 | `bad_request` | no | The body isn't JSON (or isn't UTF-8): "Cannot parse request body". |
 | 401 | `unauthorized` | no | Missing, unknown or revoked API key. |
 | 413 | `record_too_large` | no | The feedback record is over 64 KB ([size limits](/limits#size-limits)). |
 | 422 | `invalid_request` | no | The body doesn't match the schema (`details.errors` says where), a feedback record included (e.g. `/record/sources/0/url`); not stored. |
