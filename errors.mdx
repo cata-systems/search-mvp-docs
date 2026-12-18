@@ -38,5 +38,6 @@ these may gain keys: ignore keys you don't know.
 | 503 | `upstream_timeout`, `request_timeout` | yes | The search backend, or the whole request, took too long. |
 | 503 | `upstream_out_of_credits` | no | Search is temporarily unavailable on our side. |
 
-Over MCP the same errors reach the model as a tool error with the `message`, so it can decide to retry,
-rephrase, or move on.
+Over MCP the same errors reach the model as the tool's text, worded as the SDK words them, so it can decide to
+retry, rephrase, or move on. They're ordinary results (`isError: false`); only a call that ran out of time on the
+MCP side is `isError: true`.
