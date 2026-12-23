@@ -8,14 +8,15 @@ Over the API, the same operations are endpoints. Their behavior is the same eith
 
 ## web_search
 
-One query in, up to 10 results out, each with an excerpt of the page (`snippet` in the API).
+One query in, usually 5 to 15 results out, each with an excerpt of the page (`snippet` in the API). The number
+varies by search; a narrow one may return fewer.
 
 | Parameter | |
 |---|---|
 | `query` | The search to run. |
 | `objective` | The goal behind the search: which pages should rank first, which to leave out, and what facts to pull from them. Optional in the API; the MCP tool asks for it. |
 | `following_up_on` | Ids of earlier searches and pages this one builds on (below). |
-| `max_results` | 1–10 (API only; the MCP tool returns 10). |
+| `max_results` | Deprecated (API only): leave it out. 1–10 while it's still accepted. |
 | `site` | Search only this one site, e.g. `reddit.com` or `docs.python.org/3`: a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query. Optional. |
 | `exclude_domains` | Sites to leave out of the results, e.g. `["pinterest.com"]`: hosts only; their subdomains are left out too. Optional. |
 

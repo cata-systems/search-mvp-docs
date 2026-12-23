@@ -73,7 +73,7 @@
             }
           }
         },
-        "description": "Search the web: one query, up to 10 results, each with an excerpt of the page. To read a result in full,\npass its URL to `/fetch`.",
+        "description": "Search the web: one query, usually 5 to 15 results, each with an excerpt of the page. To read a result in full,\npass its URL to `/fetch`.",
         "tags": [
           "search"
         ],
@@ -741,7 +741,8 @@
           },
           "max_results": {
             "default": 10,
-            "description": "How many results to return.",
+            "deprecated": true,
+            "description": "Deprecated: leave it out. A search usually returns 5 to 15 results. While it's still accepted, it caps how many.",
             "maximum": 10,
             "minimum": 1,
             "title": "Max Results",

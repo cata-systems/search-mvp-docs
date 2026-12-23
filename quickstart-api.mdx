@@ -31,7 +31,7 @@ export SEARCH_MVP_API_KEY="smvp_…"
 curl https://api.cata.sh/v1/search \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"query": "Trestle San Francisco prix fixe menu price", "max_results": 5}'
+  -d '{"query": "Trestle San Francisco prix fixe menu price"}'
 ```
 
 ```json Response
@@ -49,6 +49,8 @@ curl https://api.cata.sh/v1/search \
   "request_id": "req_ad382c249e2bb786"
 }
 ```
+
+A search usually returns 5 to 15 results (one is shown here).
 
 Keep the search's `web_query_ref`. When a later search or fetch builds on this one, pass it in
 `following_up_on`, and use it to cite this search's results in feedback. See [Tools](/tools#following-up-on-earlier-searches).
