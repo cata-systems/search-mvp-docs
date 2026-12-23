@@ -769,6 +769,12 @@
             "title": "Exclude Domains",
             "type": "array"
           },
+          "include_sponsored_results": {
+            "default": false,
+            "description": "Include sponsored results in the returned search results.",
+            "title": "Include Sponsored Results",
+            "type": "boolean"
+          },
           "client_model": {
             "anyOf": [
               {
