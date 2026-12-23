@@ -739,15 +739,6 @@
             "title": "Following Up On",
             "type": "array"
           },
-          "max_results": {
-            "default": 10,
-            "deprecated": true,
-            "description": "Deprecated: leave it out. A search usually returns 5 to 15 results. While it's still accepted, it caps how many.",
-            "maximum": 10,
-            "minimum": 1,
-            "title": "Max Results",
-            "type": "integer"
-          },
           "site": {
             "anyOf": [
               {
