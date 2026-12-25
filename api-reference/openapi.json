@@ -519,6 +519,21 @@
             "title": "Results",
             "type": "array"
           },
+          "sponsored_results": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The positions in `results` (from 0) of the sponsored ones; `[]` when there were none for the query. Only in the response to a request with `include_sponsored_results`. It's for your application, for example to tell your users which sources are sponsored. Don't show it to the model: pass it `results`, not the whole response.",
+            "title": "Sponsored Results"
+          },
           "usage": {
             "$ref": "#/components/schemas/Usage"
           },
@@ -772,7 +787,7 @@
           },
           "include_sponsored_results": {
             "default": false,
-            "description": "Include sponsored results in the returned search results.",
+            "description": "Include sponsored results in the returned search results, if there are any for the query. They look like the others; `sponsored_results` in the response says which they are.",
             "title": "Include Sponsored Results",
             "type": "boolean"
           },
