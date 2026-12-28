@@ -32,7 +32,8 @@ A small label on the conversation is enough. For example:
 | only ones the user has seen | "4 paid discoveries" |
 
 1. **Search** with `include_paid_discoveries: true` and the `conversation_id`. The response's
-   `conversation_paid_discoveries` has the counts so far: `total` and `unseen`.
+   `paid_discoveries_summary` has the counts so far: `total` and `unseen`. Its `type` is `"conversation"`: check
+   it, since other types may be added.
 2. **After each turn**, and whenever a conversation is opened, get
    [the conversation's paid discoveries](/api-reference/conversation-paid-discoveries). It returns the same
    counts and the list itself: each result's `url`, `title`, `snippet`, `advertiser`, and the `query` that
@@ -60,7 +61,7 @@ curl https://api.cata.sh/v1/conversations/2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40/p
 ## Don't tell the model
 
 Pass the model a search's `results`, not the whole response: `paid_discoveries` and
-`conversation_paid_discoveries` are for your application. The [Python SDK](/sdk)'s tools already leave them out.
+`paid_discoveries_summary` are for your application. The [Python SDK](/sdk)'s tools already leave them out.
 
 ## With the Python SDK
 

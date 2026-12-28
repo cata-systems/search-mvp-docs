@@ -716,16 +716,16 @@
             "description": "The positions in `results` (from 0) of the paid discoveries; `[]` when there were none for the query. Only in the response to a request with `include_paid_discoveries`. It's for your application, for example to tell your users which sources are paid discoveries. Don't show it to the model: pass it `results`, not the whole response.",
             "title": "Paid Discoveries"
           },
-          "conversation_paid_discoveries": {
+          "paid_discoveries_summary": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/PaidDiscoveryCounts"
+                "$ref": "#/components/schemas/PaidDiscoveriesSummary"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The conversation's paid discoveries so far, this search's included: enough for a label such as \"4 paid discoveries\", with a mark when `unseen` is above 0. Only in the response to a request with `include_paid_discoveries`. Searches made at the same time don't count each other: after a turn, or when another process searched, ask [the conversation's paid discoveries](/api-reference/conversation-paid-discoveries). Don't show it to the model."
+            "description": "A summary of the paid discoveries so far. Its `type` says what they are counted over: `conversation`, the only type so far, is the search's conversation. Other types may be added: check `type`, and skip one you don't know. For a conversation, the counts include this search's: enough for a label such as \"4 paid discoveries\", with a mark when `unseen` is above 0. Only in the response to a request with `include_paid_discoveries`. Searches made at the same time don't count each other: after a turn, or when another process searched, ask [the conversation's paid discoveries](/api-reference/conversation-paid-discoveries). Don't show it to the model."
           },
           "usage": {
             "$ref": "#/components/schemas/Usage"
@@ -1734,7 +1734,7 @@
         "description": "Which paid discoveries the conversation's user has been shown.",
         "properties": {
           "through": {
-            "description": "The `cursor` of the list you showed the user (from the paid discoveries, or a search's `conversation_paid_discoveries`): the results up to it are marked seen. Ones added since stay unseen.",
+            "description": "The `cursor` of the list you showed the user (from the paid discoveries, or a search's `paid_discoveries_summary`): the results up to it are marked seen. Ones added since stay unseen.",
             "maxLength": 32,
             "minLength": 1,
             "pattern": "^[0-9]+$",
@@ -1777,6 +1777,50 @@
           }
         },
         "required": [
+          "total",
+          "unseen"
+        ]
+      },
+      "PaidDiscoveriesSummary": {
+        "title": "PaidDiscoveriesSummary",
+        "type": "object",
+        "description": "How many paid discoveries there have been so far, and how many the user hasn't seen. `type` says what they are counted over.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "What the counts are of. `conversation`: the search's conversation. Other values may be added: skip a summary whose type you don't know."
+          },
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id",
+            "description": "With type `conversation`: its id, as you sent it."
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Paid discoveries returned so far: one for each time a search returned one."
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "description": "How many of them haven't been marked seen."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor",
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+          }
+        },
+        "required": [
+          "type",
           "total",
           "unseen"
         ]
