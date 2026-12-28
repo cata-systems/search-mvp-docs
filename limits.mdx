@@ -8,7 +8,7 @@ description: "Rate limits, timeouts, and size limits."
 | | Limit |
 |---|---|
 | Search and fetch (together) | 60 calls per minute per account, unless yours has been set differently |
-| Feedback | 10 times your search-and-fetch limit |
+| Answer sources records | 10 times your search-and-fetch limit |
 | A conversation's [paid discoveries](/paid-discoveries) (listing and marking seen, together) | 10 times your search-and-fetch limit |
 
 A short burst up to the minute's worth is fine. When you're over, a request may wait briefly for a slot;
@@ -32,7 +32,7 @@ answers [`503 request_timeout`](/errors) (retryable). To give up sooner, send yo
 | `url` (fetch) | 4,000 characters, a full `http(s)` URL |
 | `max_chars` (fetch) | 1–50,000 |
 | `user_id`, `conversation_id` | 64 characters: letters, digits, `_` and `-` |
-| Feedback `record` | 64 KB |
+| Answer sources `record` | 64 KB |
 
-Going over a size limit gets `422 invalid_request` (with `details.errors` saying which field) or, for a
-feedback record, `413 record_too_large`. See [Errors](/errors) for every code.
+Going over a size limit gets `422 invalid_request` (with `details.errors` saying which field) or, for an
+answer sources record, `413 record_too_large`. See [Errors](/errors) for every code.

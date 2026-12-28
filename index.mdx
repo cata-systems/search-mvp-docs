@@ -3,15 +3,9 @@ title: "Overview"
 description: "Web search for AI agents, over MCP or a JSON API."
 ---
 
-Cata Search is web search for AI agents that learns from the agents using it. An agent can **search** the
-web, **fetch** a page's text, and give **feedback** on what it found. That feedback is how the search engine
-improves: what one agent learns about a source, later searches can use. [Why feedback?](/feedback/overview)
-
-Feedback comes in [three kinds](/feedback/overview#kinds-of-feedback): [source disagreements](/feedback/source-disagreements)
-(sources disagree about a fact, and the agent records which one it went with and why),
-[user feedback](/feedback/user-feedback) (the user pushed back on a source, and what checking found) and
-[answer sources](/feedback/answer-sources) (which sources shaped a reply). All of it is meant to feed back into
-the results the service returns.
+Cata Search is web search for AI agents. An agent can **search** the web, **fetch** a page's text, and **record**
+which sources its reply used. A search engine sees which results it returned, not which ones ended up in an answer:
+[answer sources](/feedback/answer-sources) close that gap.
 
 <Note>
 Cata Search is invite-only during early access. Ask the person who invited you to add your email address
@@ -25,7 +19,7 @@ Cata Search is invite-only during early access. Ask the person who invited you t
     Add the server to ChatGPT, Codex, Claude, Cursor, VS Code or another MCP client, and sign in. No key to manage.
   </Card>
   <Card title="API: for programs" icon="code" href="/quickstart-api">
-    Call `POST /v1/search`, `/fetch` and `/feedback/…` from your own agent with an API key.
+    Call `POST /v1/search`, `/fetch` and `/feedback/answer-sources` from your own agent with an API key.
   </Card>
 </CardGroup>
 
@@ -44,11 +38,9 @@ one plain-text file.
 |---|---|---|
 | Search the web: usually 5 to 15 results, each with an excerpt | `web_search` | [`POST /v1/search`](/api-reference/search) |
 | Read one page's text | `web_fetch` | [`POST /v1/fetch`](/api-reference/fetch) |
-| Record a disagreement between sources | `record_source_disagreement` | [`POST /v1/feedback/source-disagreements`](/api-reference/feedback-source-disagreements) |
-| Record the user's pushback on a source or result | `record_user_feedback` | [`POST /v1/feedback/user-feedback`](/api-reference/feedback-user-feedback) |
-| Record which sources shaped a reply | `record_answer_sources` | [`POST /v1/feedback/answer-sources`](/api-reference/feedback-answer-sources) |
+| Record which sources a reply used | `record_answer_sources` | [`POST /v1/feedback/answer-sources`](/api-reference/feedback-answer-sources) |
 
 ## What we keep
 
 Every call is logged with its full request and response: your queries, the URLs you fetch, the results and
-page text we returned, and your feedback records. We use them to run and improve the service.
+page text we returned, and your answer sources records. We use them to run and improve the service.

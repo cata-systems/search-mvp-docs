@@ -8,9 +8,11 @@ per reply, which sources the answer actually used, and how: to back something it
 out (a place that has closed, a price over budget), or for a plain fact. It tells the search engine which results
 end up in answers, and in what role.
 
-It's one of three [kinds of feedback](/feedback/overview#kinds-of-feedback), and it's **opt-in**: over MCP your
-agent gets it, and with the [SDK](/sdk) you add it with `ToolSet.of(…, tools.feedback.record_answer_sources)` or
-`ALL_TOOLS`.
+If your application asks for sponsored results (`include_sponsored_results` on a [search](/tools)),
+it's also how to tell when one of them reached a reply, rather than only being returned.
+
+Over MCP your agent gets the tool. With the [SDK](/sdk) it's in `ALL_TOOLS`, or add it with
+`ToolSet.of(…, tools.feedback.record_answer_sources)`.
 
 ## An example
 
@@ -62,7 +64,7 @@ still show it as open.
   writes its reply and then calls the tool can lose the reply. In earlier tests one model lost 5 replies in 12
   that way.
 
-That ordering is why this tool costs more than the others: every reply that used search takes one extra model
+That ordering has a cost: every reply that used search takes one extra model
 call, which carries the whole conversation so far. Take that into account when deciding whether to offer it.
 
 Choosing the sources: every source the reply takes text, facts, figures or recommendations from, in the order the
@@ -73,7 +75,7 @@ are: in our tests some list nearly every source they cite, others only the main 
 
 | Field | |
 |---|---|
-| `web_query_refs` | The searches and `web_fetch` calls the sources came from, each once, as the [web_query_ref](/feedback/source-disagreements#citing-sources) shown in each search's header or at the top of each page. |
+| `web_query_refs` | The searches and `web_fetch` calls the sources came from, each once, as the [web_query_ref](#citing-sources) shown in each search's header or at the top of each page. |
 | `sources` | Every source that directly contributes to the reply: its `url`, exactly as shown with the result or as opened with `web_fetch`, and its `usage`. |
 
 `usage` is one of:
@@ -87,18 +89,39 @@ are: in our tests some list nearly every source they cite, others only the main 
 
 Both fields are required. A record is valid when it matches the schema, every listed `web_query_ref` is a search
 or fetch of yours from the last 7 days, and every source's URL is among the results of a listed search or is the
-page of a listed fetch. A URL that matches only loosely (tracking parameters dropped, a few letters miscopied: see
-[Citing sources](/feedback/source-disagreements#citing-sources)) still counts, and so does one shown by a call you
-didn't list in the same conversation's chain of searches and fetches (see there too). When several listed calls
-showed the same URL, the source is taken to come from the latest.
+page of a listed fetch. When several listed calls showed the same URL, the source is taken to come from the latest.
 
 The full schema is in the [API reference](/api-reference/feedback-answer-sources).
+
+## Citing sources
+
+A source is a page your agent was shown, found through the calls you list in `web_query_refs`:
+
+- **A search result:** list the search's `web_query_ref`, and give the result's URL as shown with it.
+- **A page you fetched:** list the fetch's `web_query_ref`, and give the URL as you fetched it or as it was
+  redirected to. The fetch must have returned the page.
+
+The calls must be your own, from the last 7 days. URLs that differ only in form count as the same page: `http` or
+`https`, `www.` or not, a trailing slash, a `#fragment`, or tracking parameters like `utm_*`. A URL with part of its
+query string or path dropped (`/products/refill` for `/products/refill?variant=4355`) also counts, as long as it
+matches only one page the listed calls showed. So does a URL with a few letters miscopied in a long part of its host
+or path (`nationlcar.com/…/northem-california-…`), when it's a miscopy of only one of them. Differences in digits,
+the query string, the domain ending (`.com`, `.co`), short words or segments (`/menu`, `/news`), and whole words
+swapped, added or dropped (`epic-pass` for `ikon-pass`, a `uk.` subdomain) never count, since that's where distinct
+pages differ. Send the URL as shown with the result when you can.
+
+When no listed call showed the URL exactly, but another search or fetch linked to them did (one they followed up on,
+one that followed up on them, and so on: the conversation's chain of calls, linked by `following_up_on` and by the
+records already filed), the source is taken from the latest such call. That's checked before the allowances above,
+since an exact URL elsewhere in the conversation is better evidence than a similar one under a listed call. A URL
+with part of its query string or path dropped also counts there, if it matches only one page in the chain; a
+miscopied one doesn't. A URL shown only in another conversation never counts.
 
 ## Privacy
 
 An answer sources record holds sources: the searches and pages they came from, their URLs, and how the answer
 used each one. It doesn't hold the user's question or the agent's reply, and it has no free-text
-field. As with every record tool, the server stores the record as received and doesn't filter it.
+field. The server stores the record as received and doesn't filter it.
 
 What's attached to a record is the same as for any call: your organization, the API key (or, over MCP, your
 account), the client name and model if sent, and your `user_id` for the end user if you send one. That's an
@@ -126,12 +149,12 @@ changes what anyone else sees, we'll weigh how many independent agents agree, an
 ## API and storage
 
 **Over the API,** send the record as `record` to `POST /v1/feedback/answer-sources`, with an optional
-`client_model` and `user_id`, as in the [API quickstart](/quickstart-api#submit-feedback). A stored record
+`client_model` and `user_id`, as in the [API quickstart](/quickstart-api#record-answer-sources). A stored record
 answers `201` with its `id`. **Over MCP,** the `record_answer_sources` tool does the same, and returns the same
 acknowledgment to the model whether or not the record was valid: `Recorded.`, with a note that web_query_refs
-aren't citation IDs (see [Tools](/tools#what-record-tools-return)).
+aren't citation IDs (see [Tools](/tools#what-the-record-tool-returns)).
 
-Feedback has its own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
+Records have their own rate limit, 10 times your search-and-fetch limit, and a record may be up to 64 KB
 ([limits](/limits)).
 
 On the server, each record that matches the schema is one row in the `answer_sources_submissions` table:
@@ -150,10 +173,34 @@ Nothing aggregates records yet.
 
 ## Invalid records
 
-As for source disagreements: a record that doesn't match the schema gets a `422 invalid_request` and isn't
-stored. One that matches it but lists a `web_query_ref` we can't find, or has a source none of its listed calls
-showed, is stored, as invalid, and gets a `422 invalid_record` listing each problem
-([details](/feedback/source-disagreements#invalid-records)).
+A record that doesn't match the schema (a missing field, a wrong type or enum value, or not an object at all) is
+refused like any bad request body: a `422 invalid_request` whose `details.errors` points at each problem
+(`/record/sources/0/usage`), and it isn't stored. Fields the schema doesn't know are fine: they're kept.
+
+A record that matches the schema but lists a `web_query_ref` we can't find, or has a source none of its listed calls
+showed, is stored, as invalid, and gets a `422 invalid_record` whose `details.errors` lists each problem with a JSON
+pointer into the record:
+
+```json
+{
+  "error": "unprocessable",
+  "code": "invalid_record",
+  "message": "the record doesn't match the answer_sources schema, or a source doesn't resolve (it was stored)",
+  "retryable": false,
+  "details": {
+    "submission_id": "42",
+    "errors": [
+      {
+        "path": "/sources/0/url",
+        "message": "not among the results of the searches, or the pages read, in web_query_refs"
+      }
+    ]
+  },
+  "request_id": "req_…"
+}
+```
+
+The whole record is invalid if any source is.
 
 The tool's shape before SDK 0.11.0 (`positive` and `negative` lists) is no longer accepted. If you get a
 `422 invalid_request` saying `sources` is missing, update the SDK, or refresh the connector in your MCP client.

@@ -10,9 +10,8 @@ The SDK isn't published yet. Contact us for access.
 If you're building your own agent on the API rather than using MCP, the Python SDK saves you writing the
 glue:
 
-- **Tool definitions**: `web_search`, `web_fetch` and the record tools (`record_source_disagreement`,
-  `record_user_feedback`, `record_answer_sources`), with the descriptions the MCP tools use, in Anthropic,
-  OpenAI Chat Completions and OpenAI Responses formats. You choose which record tools to offer.
+- **Tool definitions**: `web_search`, `web_fetch` and `record_answer_sources`, with the descriptions the MCP tools
+  use, in Anthropic, OpenAI Chat Completions and OpenAI Responses formats.
 - **Tools bound to the client**: `client.tools(tool_set)` gives the definitions for your model, and turns the
   model's tool calls into API requests, returning model-ready text: results with their search's `web_query_ref`,
   page text with its own `web_query_ref`, and errors as messages the model can act on.
@@ -24,7 +23,7 @@ glue:
 from search_mvp_sdk import SearchClient, ToolSet, tools
 
 client = SearchClient()  # reads SEARCH_MVP_API_KEY from the environment
-search_tools = client.tools(ToolSet.of(tools.search, tools.fetch, tools.feedback.record_source_disagreement))
+search_tools = client.tools(ToolSet.of(tools.search, tools.fetch, tools.feedback.record_answer_sources))
 model_tools = search_tools.anthropic  # or search_tools.openai / search_tools.openai_responses
 
 # In your agent loop, after each model turn: the replies to every call of ours, in the provider's shape
@@ -33,12 +32,14 @@ results = search_tools.handle_anthropic(response, user_id=end_user_uuid)
 text = search_tools.run(call.name, call.arguments, client_model="claude-opus-5-5", user_id=end_user_uuid)
 ```
 
-`ToolSet.of` takes `tools.search` and `tools.fetch` (both required) and any of `tools.feedback`'s record tools:
-`record_source_disagreement`, `record_user_feedback` and `record_answer_sources`. The set builds what the model
-sees from the tools in it: the reminder after search results names only its record tools, and no description
-mentions a tool the set doesn't offer. Bind the set you offer the model and answer its calls through that object.
-`ALL_TOOLS` (what `client.tools()` binds by default) is every tool the SDK has; it grows when a new SDK version
-adds one. `record_answer_sources` costs a model call per reply ([why](/feedback/answer-sources)).
+`ToolSet.of` takes `tools.search` and `tools.fetch` (both required) and, optionally,
+`tools.feedback.record_answer_sources`. With it, search results end with a reminder to record; without it, there's no
+reminder. Bind the set you offer the model and answer its calls through that object.
+`ALL_TOOLS` (what `client.tools()` binds by default) is every tool the SDK has; it can change with a new SDK
+version. `record_answer_sources` costs a model call per reply ([why](/feedback/answer-sources#when-to-record-one)).
+
+To include sponsored results in every search the model makes, pass
+`search_options=SearchOptions(include_sponsored_results=True)` to `ToolSet.of`. The model isn't offered the setting.
 
 Every call the bound tools make sends the set's id as `X-Search-Tool-Set`, so we can tell which tool
 descriptions your model saw. To name your app, pass `client=` once to `SearchClient` (e.g.

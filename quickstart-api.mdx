@@ -1,6 +1,6 @@
 ---
 title: "Quickstart: API"
-description: "Search, fetch and record feedback from your own agent with an API key."
+description: "Search, fetch and record answer sources from your own agent with an API key."
 ---
 
 The API is JSON over HTTPS at:
@@ -53,7 +53,7 @@ curl https://api.cata.sh/v1/search \
 A search usually returns 5 to 15 results (one is shown here).
 
 Keep the search's `web_query_ref`. When a later search or fetch builds on this one, pass it in
-`following_up_on`, and use it to cite this search's results in feedback. See [Tools](/tools#following-up-on-earlier-searches).
+`following_up_on`, and use it to cite this search's results when you record answer sources. See [Tools](/tools#following-up-on-earlier-searches).
 
 ## Fetch a page
 
@@ -79,38 +79,23 @@ curl https://api.cata.sh/v1/fetch \
 
 `following_up_on` names the searches and pages that led to this one (here, the search that returned it).
 Keep the fetch's `web_query_ref`: a later search or fetch the page prompted can name it in
-`following_up_on`, and feedback cites a page read this way by it.
+`following_up_on`, and an answer sources record cites a page read this way by it.
 
-## Submit feedback
+## Record answer sources
 
-Feedback tells us what your agent learned about the sources it was shown ([why it matters](/feedback/overview)).
-Each kind of feedback has its own endpoint, and each submission's body is its `record` (the record tool's
-arguments). For a source disagreement, when sources disagree about a fact and your agent goes with one of them,
-send which one and why:
+Once per reply that used web sources, record which ones it used, and how ([why it matters](/feedback/answer-sources)).
+List the searches and fetches the sources came from, then each source by its URL:
 
 ```bash
-curl https://api.cata.sh/v1/feedback/source-disagreements \
+curl https://api.cata.sh/v1/feedback/answer-sources \
   -H "Authorization: Bearer $SEARCH_MVP_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "record": {
-      "fact": "Trestle'\''s prix fixe price per person",
-      "went_with": {
-        "web_query_ref": "771302518",
-        "url": "https://www.trestlesf.com/menu",
-        "says": "$52 per person for the four-course prix fixe",
-        "why": "the restaurant'\''s own current menu"
-      },
-      "set_aside": [
-        {
-          "web_query_ref": "464394922",
-          "url": "https://www.timeout.com/san-francisco/restaurants/romantic-restaurants-in-san-francisco",
-          "says": "Weekly $45 prix-fixe menu",
-          "reason": "stale",
-          "why": "published February 2025, before the price rose to $52"
-        }
-      ],
-      "prompted_by_user": false
+      "web_query_refs": ["464394922", "771302518"],
+      "sources": [
+        {"url": "https://trestlesf.com/menu", "usage": "positive_recommendation"}
+      ]
     }
   }'
 ```
@@ -119,11 +104,8 @@ curl https://api.cata.sh/v1/feedback/source-disagreements \
 { "id": "1", "request_id": "req_…" }
 ```
 
-Each source must be a result of one of your searches from the last 7 days (that search's `web_query_ref` and
-the URL), or a page you fetched in that time (that fetch's `web_query_ref` and the URL). See [Source disagreements](/feedback/source-disagreements) for
-when to record one and a full worked example. [User feedback](/feedback/user-feedback)
-(`/v1/feedback/user-feedback`) and [answer sources](/feedback/answer-sources) (`/v1/feedback/answer-sources`)
-work the same way.
+Each source must be a result of one of the listed searches, or the page of one of the listed fetches, all your own
+from the last 7 days. See [Answer sources](/feedback/answer-sources) for when to record and a full worked example.
 
 ## Optional headers
 

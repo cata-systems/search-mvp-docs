@@ -21,19 +21,11 @@
             ]
           },
           {
-            "group": "Feedback",
-            "pages": [
-              "feedback/overview",
-              "feedback/source-disagreements",
-              "feedback/user-feedback",
-              "feedback/answer-sources"
-            ]
-          },
-          {
             "group": "Using Cata Search",
             "pages": [
               "tools",
               "paid-discoveries",
+              "feedback/answer-sources",
               "limits",
               "errors",
               "sdk"
@@ -48,14 +40,7 @@
             "group": "Core",
             "pages": [
               "api-reference/search",
-              "api-reference/fetch"
-            ]
-          },
-          {
-            "group": "Record feedback",
-            "pages": [
-              "api-reference/feedback-source-disagreements",
-              "api-reference/feedback-user-feedback",
+              "api-reference/fetch",
               "api-reference/feedback-answer-sources"
             ]
           },
@@ -77,11 +62,31 @@
     },
     {
       "source": "/disagreements",
-      "destination": "/feedback/source-disagreements"
+      "destination": "/feedback/answer-sources"
+    },
+    {
+      "source": "/feedback/overview",
+      "destination": "/feedback/answer-sources"
+    },
+    {
+      "source": "/feedback/source-disagreements",
+      "destination": "/feedback/answer-sources"
+    },
+    {
+      "source": "/feedback/user-feedback",
+      "destination": "/feedback/answer-sources"
     },
     {
       "source": "/api-reference/feedback",
-      "destination": "/api-reference/feedback-source-disagreements"
+      "destination": "/api-reference/feedback-answer-sources"
+    },
+    {
+      "source": "/api-reference/feedback-source-disagreements",
+      "destination": "/api-reference/feedback-answer-sources"
+    },
+    {
+      "source": "/api-reference/feedback-user-feedback",
+      "destination": "/api-reference/feedback-answer-sources"
     }
   ],
   "api": {

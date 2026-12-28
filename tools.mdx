@@ -1,10 +1,9 @@
 ---
 title: "Tools"
-description: "What web_search, web_fetch and the record tools do, and how an agent should use them."
+description: "What web_search, web_fetch and record_answer_sources do, and how an agent should use them."
 ---
 
-Over MCP, your agent sees five tools: `web_search`, `web_fetch`, and three record tools that send feedback.
-Over the API, the same operations are endpoints. Their behavior is the same either way.
+Over MCP, your agent sees three tools: `web_search`, `web_fetch` and `record_answer_sources`. Over the API, the same operations are endpoints. Their behavior is the same either way.
 
 ## web_search
 
@@ -18,6 +17,7 @@ varies by search and can't be set; a narrow one may return fewer.
 | `following_up_on` | Ids of earlier searches and pages this one builds on (below). |
 | `site` | Search only this one site, e.g. `reddit.com` or `docs.python.org/3`: a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query. Optional. |
 | `exclude_domains` | Sites to leave out of the results, e.g. `["pinterest.com"]`: hosts only; their subdomains are left out too. Optional. |
+| `include_sponsored_results` | Include sponsored results in the returned search results. Your application sets it, not the model (API only; `SearchOptions` in the [SDK](/sdk)). Default `false`. |
 
 To cover a topic from several angles, run several searches at once rather than one long query.
 
@@ -34,7 +34,7 @@ This is how the search engine connects the searches and pages in one task. A web
 and fetches of the last 7 days. Searches sent in the same batch can't follow up on each other.
 
 web_query_refs are for this server only: they aren't citation ids, and they mean nothing to the user. The MCP
-tool's description ends with a note saying so, since a model that writes many of them in record calls can start
+tool's description ends with a note saying so, since a model that writes many of them in its records can start
 putting them in its reply where its own citations belong.
 
 ## web_fetch
@@ -51,22 +51,10 @@ need but doesn't show it. Long pages are cut off (`max_chars` in the API, up to 
 
 Every fetch returns a `web_query_ref` (in the API response, and on the line after `Fetch: <url>` in each MCP
 result). Later searches and fetches can name it in `following_up_on`, and it's
-how feedback records [cite a page](/feedback/source-disagreements#citing-sources) read this way.
+how records [cite a page](/feedback/answer-sources#citing-sources) read this way.
 
 A page that can't be read (it blocks automated access, doesn't exist, or has no readable text) is an error
 `fetch_failed`, not empty content.
-
-## record_source_disagreement
-
-When two or more sources say different things about a fact with one right answer (a price, opening hours,
-a date, a figure, whether a place is still open) and the agent goes with one of them, it records which one
-and why. See [Source disagreements](/feedback/source-disagreements).
-
-## record_user_feedback
-
-When the user questions something the agent told them, says a result is wrong, or asks for something
-different, the agent records which sources it was about and what checking found, never the user's words. See
-[User feedback](/feedback/user-feedback).
 
 ## record_answer_sources
 
@@ -74,19 +62,19 @@ Once per reply that used web sources, every source the reply uses and how it use
 recommendation, to rule something out, for a fact). It's called on its own before the reply, so it costs a model
 call per reply. See [Answer sources](/feedback/answer-sources).
 
-## What record tools return
+### What the record tool returns
 
-Every record tool returns the same text to the model, whether or not the record was valid:
+It returns the same text to the model whether or not the record was valid:
 
 > Recorded. Note: web_query_refs (9-digit numbers like "482913570") are not citation IDs. If you cite sources in
 > your reply, use the citation format your instructions give, not web_query_refs.
 
 The note is there because models that had just written web_query_refs into a record sometimes cited them in the
 reply instead of their own citations. With it and the matching note on `web_search`, one model that did this in
-half its replies stopped doing it in our tests. Before SDK 0.11.0 record tools returned just `Recorded.`.
+half its replies stopped doing it in our tests. Before SDK 0.11.0 it returned just `Recorded.`.
 
 ## Using the MCP tool descriptions in your own agent
 
 The MCP tools come with descriptions written for models: when to search, how to link follow-ups, when to
-record feedback. If you build your own agent on the API, the [SDK](/sdk) packages those same tool
-definitions, lets you choose which record tools to offer, and turns API responses into model-ready text.
+record sources. If you build your own agent on the API, the [SDK](/sdk) packages those same tool
+definitions, and turns API responses into model-ready text.
