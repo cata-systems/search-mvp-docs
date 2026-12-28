@@ -667,33 +667,6 @@
             "title": "Query",
             "type": "string"
           },
-          "site": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The `site` searched, as applied; left out when none.",
-            "title": "Site"
-          },
-          "exclude_domains": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The hosts left out, as applied; left out when none.",
-            "title": "Exclude Domains"
-          },
           "results": {
             "items": {
               "$ref": "#/components/schemas/ResultOut"
