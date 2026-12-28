@@ -1758,7 +1758,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
           }
         },
         "required": [
@@ -1801,7 +1801,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
           }
         },
         "required": [
@@ -1908,7 +1908,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",
@@ -1948,7 +1948,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",
