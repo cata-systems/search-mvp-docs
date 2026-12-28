@@ -701,21 +701,6 @@
             "title": "Results",
             "type": "array"
           },
-          "paid_discoveries": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "integer"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The positions in `results` (from 0) of the paid discoveries; `[]` when there were none for the query. Only in the response to a request with `include_paid_discoveries`. It's for your application, for example to tell your users which sources are paid discoveries. Don't show it to the model: pass it `results`, not the whole response.",
-            "title": "Paid Discoveries"
-          },
           "paid_discoveries_summary": {
             "anyOf": [
               {
@@ -980,7 +965,7 @@
           },
           "include_paid_discoveries": {
             "default": false,
-            "description": "Include paid discoveries in the returned search results, if there are any for the query. They look like the others; `paid_discoveries` in the response says which they are. Needs a `conversation_id`.",
+            "description": "Include paid discoveries in the returned search results, if there are any for the query. They look like the others, and the response doesn't say which they are: the conversation's paid discoveries list them. Needs a `conversation_id`.",
             "title": "Include Paid Discoveries",
             "type": "boolean"
           },

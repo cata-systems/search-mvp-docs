@@ -60,8 +60,8 @@ curl https://api.cata.sh/v1/conversations/2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40/p
 
 ## Don't tell the model
 
-Pass the model a search's `results`, not the whole response: `paid_discoveries` and
-`paid_discoveries_summary` are for your application. The [Python SDK](/sdk)'s tools already leave them out.
+Pass the model a search's `results`, not the whole response: `paid_discoveries_summary` is for your application.
+A search's response doesn't say which of its results are paid discoveries: the conversation's list does. The [Python SDK](/sdk)'s tools already leave them out.
 
 ## With the Python SDK
 
