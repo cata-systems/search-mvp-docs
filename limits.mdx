@@ -9,6 +9,7 @@ description: "Rate limits, timeouts, and size limits."
 |---|---|
 | Search and fetch (together) | 60 calls per minute per account, unless yours has been set differently |
 | Feedback | 10 times your search-and-fetch limit |
+| A conversation's [paid discoveries](/paid-discoveries) (listing and marking seen, together) | 10 times your search-and-fetch limit |
 
 A short burst up to the minute's worth is fine. When you're over, a request may wait briefly for a slot;
 past that it gets [`429 rate_limited`](/errors) with `retry_after_seconds` (and a `Retry-After` header).
@@ -30,6 +31,7 @@ answers [`503 request_timeout`](/errors) (retryable). To give up sooner, send yo
 | `following_up_on` (search, fetch) | 50 ids |
 | `url` (fetch) | 4,000 characters, a full `http(s)` URL |
 | `max_chars` (fetch) | 1–50,000 |
+| `user_id`, `conversation_id` | 64 characters: letters, digits, `_` and `-` |
 | Feedback `record` | 64 KB |
 
 Going over a size limit gets `422 invalid_request` (with `details.errors` saying which field) or, for a
