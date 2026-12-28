@@ -33,6 +33,7 @@
             "group": "Using Cata Search",
             "pages": [
               "tools",
+              "sponsored-results",
               "limits",
               "errors",
               "sdk"
@@ -56,6 +57,13 @@
               "api-reference/feedback-source-disagreements",
               "api-reference/feedback-user-feedback",
               "api-reference/feedback-answer-sources"
+            ]
+          },
+          {
+            "group": "Conversations",
+            "pages": [
+              "api-reference/conversation-sponsored-results",
+              "api-reference/conversation-sponsored-results-seen"
             ]
           }
         ]

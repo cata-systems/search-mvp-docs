@@ -1,0 +1,82 @@
+---
+title: "Sponsored results"
+description: "Including sponsored results in a conversation, and telling its user which they were."
+---
+
+A search can include sponsored results: pages a business paid to have considered, returned among the others when
+they fit the query. They're off unless your application asks for them with `include_sponsored_results`.
+
+The model that reads the results isn't told which are sponsored, so it weighs them like any other page. Your
+application's user should be told. This page is about how.
+
+## Conversations
+
+Every request can carry a `conversation_id`: your own id for the conversation it's made in, such as your chat's
+UUID (1 to 64 letters, digits, underscores and hyphens). Send the same one on every call made for the
+conversation, including calls made by subagents or by other processes.
+
+A search with `include_sponsored_results` must carry one. Without it, the request is a `422 invalid_request`.
+That way a sponsored result is never returned without a way to tell the user about it.
+
+We keep, for each conversation, the sponsored results it was shown and which of them its user has seen. Your
+application doesn't have to store anything, and all of its processes see the same list.
+
+## Showing them to the user
+
+A small label on the conversation is enough. For example:
+
+| The conversation has | The label |
+|---|---|
+| no sponsored results | "Sponsored results", grayed out |
+| some the user hasn't seen | "4 sponsored results", with a dot |
+| only ones the user has seen | "4 sponsored results" |
+
+1. **Search** with `include_sponsored_results: true` and the `conversation_id`. The response's
+   `conversation_sponsored_results` has the counts so far: `total` and `unseen`.
+2. **After each turn**, and whenever a conversation is opened, get
+   [the conversation's sponsored results](/api-reference/conversation-sponsored-results). It returns the same
+   counts and the list itself: each result's `url`, `title`, `snippet`, `advertiser`, and the `query` that
+   returned it. There's one entry for each time a search returned a sponsored result. Use this rather than a
+   search's counts when searches run at the same time or in another process, since a search only counts what
+   came before it.
+3. **When the user opens the label**, show the list, then
+   [mark it seen](/api-reference/conversation-sponsored-results-seen) with the list's `cursor`. A result that
+   arrived after you fetched the list stays unseen, so the dot comes back for it.
+
+```bash
+curl https://api.cata.sh/v1/search \
+  -H "Authorization: Bearer $SEARCH_MVP_API_KEY" -H "Content-Type: application/json" \
+  -d '{"query": "standing desk for a small room", "include_sponsored_results": true,
+       "conversation_id": "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"}'
+
+curl https://api.cata.sh/v1/conversations/2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40/sponsored-results \
+  -H "Authorization: Bearer $SEARCH_MVP_API_KEY"
+
+curl https://api.cata.sh/v1/conversations/2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40/sponsored-results/seen \
+  -H "Authorization: Bearer $SEARCH_MVP_API_KEY" -H "Content-Type: application/json" \
+  -d '{"through": "4"}'
+```
+
+## Don't tell the model
+
+Pass the model a search's `results`, not the whole response: `sponsored_results` and
+`conversation_sponsored_results` are for your application. The [Python SDK](/sdk)'s tools already leave them out.
+
+## With the Python SDK
+
+```python
+conversation = client.conversation(chat_id)
+search_tools = conversation.tools(tool_set)  # every call carries the conversation
+
+shown = conversation.sponsored_results()      # after a turn, or when the chat is opened
+if shown.cursor:                              # once the user has opened the list
+    conversation.mark_sponsored_results_seen(shown.cursor)
+```
+
+Give a subagent the conversation, or its id, rather than the bare client, and its searches are listed with the
+rest.
+
+## Limits
+
+The two conversation endpoints have a limit of their own, ten times your organization's calls per minute, so
+asking after every turn doesn't use up your searches. See [Limits](/limits).

@@ -415,6 +415,188 @@
           }
         ]
       }
+    },
+    "/v1/conversations/{conversation_id}/sponsored-results": {
+      "get": {
+        "operationId": "conversation_sponsored_results",
+        "summary": "A conversation's sponsored results",
+        "description": "The sponsored results a conversation has been shown, so your application can tell its user: one entry for each time a search with `include_sponsored_results` and this `conversation_id` returned one, whichever of your processes or subagents made the search. `total` and `unseen` are the counts for a label. A conversation with no searches yet has none.",
+        "tags": [
+          "conversations"
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "description": "Your id for the conversation: the `conversation_id` its calls were sent with.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationSponsoredResultsOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/v1/conversations/{conversation_id}/sponsored-results/seen": {
+      "post": {
+        "operationId": "conversation_sponsored_results_seen",
+        "summary": "Mark a conversation's sponsored results seen",
+        "description": "Say the conversation's user has been shown its sponsored results, up to the `cursor` of the list you showed. Results added after that list stay unseen. Marking again, or with an older cursor, changes nothing.",
+        "tags": [
+          "conversations"
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "description": "Your id for the conversation: the `conversation_id` its calls were sent with.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SponsoredSeenIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SponsoredSeenOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -533,6 +715,17 @@
             ],
             "description": "The positions in `results` (from 0) of the sponsored ones; `[]` when there were none for the query. Only in the response to a request with `include_sponsored_results`. It's for your application, for example to tell your users which sources are sponsored. Don't show it to the model: pass it `results`, not the whole response.",
             "title": "Sponsored Results"
+          },
+          "conversation_sponsored_results": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SponsoredCounts"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The conversation's sponsored results so far, this search's included: enough for a label such as \"4 sponsored results\", with a mark when `unseen` is above 0. Only in the response to a request with `include_sponsored_results`. Searches made at the same time don't count each other: after a turn, or when another process searched, ask [the conversation's sponsored results](/api-reference/conversation-sponsored-results). Don't show it to the model."
           },
           "usage": {
             "$ref": "#/components/schemas/Usage"
@@ -787,7 +980,7 @@
           },
           "include_sponsored_results": {
             "default": false,
-            "description": "Include sponsored results in the returned search results, if there are any for the query. They look like the others; `sponsored_results` in the response says which they are.",
+            "description": "Include sponsored results in the returned search results, if there are any for the query. They look like the others; `sponsored_results` in the response says which they are. Needs a `conversation_id`.",
             "title": "Include Sponsored Results",
             "type": "boolean"
           },
@@ -821,6 +1014,25 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "User Id"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "examples": [
+              "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Conversation Id"
           }
         },
         "required": [
@@ -971,6 +1183,25 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "User Id"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "examples": [
+              "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Conversation Id"
           }
         },
         "required": [
@@ -1144,6 +1375,25 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "User Id"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "examples": [
+              "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Conversation Id"
           }
         },
         "required": [
@@ -1255,6 +1505,25 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "User Id"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "examples": [
+              "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Conversation Id"
           }
         },
         "required": [
@@ -1405,6 +1674,25 @@
             "minLength": 1,
             "pattern": "^[A-Za-z0-9_-]+$",
             "title": "User Id"
+          },
+          "conversation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "examples": [
+              "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Conversation Id"
           }
         },
         "required": [
@@ -1440,6 +1728,210 @@
         ],
         "title": "AnswerSourcesRecord",
         "type": "object"
+      },
+      "SponsoredSeenIn": {
+        "additionalProperties": false,
+        "description": "Which sponsored results the conversation's user has been shown.",
+        "properties": {
+          "through": {
+            "description": "The `cursor` of the list you showed the user (from the sponsored results, or a search's `conversation_sponsored_results`): the results up to it are marked seen. Ones added since stay unseen.",
+            "maxLength": 32,
+            "minLength": 1,
+            "pattern": "^[0-9]+$",
+            "title": "Through",
+            "type": "string"
+          }
+        },
+        "required": [
+          "through"
+        ],
+        "title": "SponsoredSeenIn",
+        "type": "object"
+      },
+      "SponsoredCounts": {
+        "title": "SponsoredCounts",
+        "type": "object",
+        "description": "How many sponsored results a conversation has been shown, and how many its user hasn't seen.",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "description": "How many of them haven't been marked seen."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor",
+            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+          }
+        },
+        "required": [
+          "total",
+          "unseen"
+        ]
+      },
+      "SponsoredResultOut": {
+        "title": "SponsoredResultOut",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "snippet": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snippet",
+            "description": "The sponsored result's text. Left out if its page has since moved."
+          },
+          "advertiser": {
+            "type": "string",
+            "title": "Advertiser",
+            "description": "The business the result is for."
+          },
+          "query": {
+            "type": "string",
+            "title": "Query",
+            "description": "The search that returned it."
+          },
+          "web_query_ref": {
+            "type": "string",
+            "title": "Web Query Ref",
+            "description": "That search's `web_query_ref`."
+          },
+          "shown_at": {
+            "type": "string",
+            "title": "Shown At",
+            "description": "When that search ran (ISO 8601)."
+          },
+          "seen": {
+            "type": "boolean",
+            "title": "Seen",
+            "description": "Whether you've marked it seen by the conversation's user."
+          }
+        },
+        "required": [
+          "url",
+          "advertiser",
+          "query",
+          "web_query_ref",
+          "shown_at",
+          "seen"
+        ]
+      },
+      "ConversationSponsoredResultsOut": {
+        "title": "ConversationSponsoredResultsOut",
+        "type": "object",
+        "properties": {
+          "sponsored_results": {
+            "type": "array",
+            "title": "Sponsored Results",
+            "items": {
+              "$ref": "#/components/schemas/SponsoredResultOut"
+            },
+            "description": "Oldest first; the newest 1,000 of a longer conversation."
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "description": "How many of them haven't been marked seen."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor",
+            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+          },
+          "request_id": {
+            "description": "Identifies this request in logs; include it when reporting a problem.",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sponsored_results",
+          "total",
+          "unseen",
+          "request_id"
+        ]
+      },
+      "SponsoredSeenOut": {
+        "title": "SponsoredSeenOut",
+        "type": "object",
+        "description": "The conversation's counts after marking.",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+          },
+          "unseen": {
+            "type": "integer",
+            "title": "Unseen",
+            "description": "How many of them haven't been marked seen."
+          },
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor",
+            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+          },
+          "request_id": {
+            "description": "Identifies this request in logs; include it when reporting a problem.",
+            "title": "Request Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "total",
+          "unseen",
+          "request_id"
+        ]
       }
     },
     "securitySchemes": {
