@@ -17,7 +17,7 @@ varies by search and can't be set; a narrow one may return fewer.
 | `following_up_on` | Ids of earlier searches and pages this one builds on (below). |
 | `site` | Search only this one site, e.g. `reddit.com` or `docs.python.org/3`: a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query. Optional. |
 | `exclude_domains` | Sites to leave out of the results, e.g. `["pinterest.com"]`: hosts only; their subdomains are left out too. Optional. |
-| `include_sponsored_results` | Include sponsored results in the returned search results. Your application sets it, not the model (API only; `SearchOptions` in the [SDK](/sdk)). Default `false`. |
+| `include_paid_discoveries` | Include [paid discoveries](/paid-discoveries) in the returned search results. Your application sets it, not the model, and must send a `conversation_id` with it (API only; `SearchOptions` in the [SDK](/sdk)). Default `false`. |
 
 To cover a topic from several angles, run several searches at once rather than one long query.
 

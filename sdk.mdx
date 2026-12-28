@@ -38,8 +38,9 @@ reminder. Bind the set you offer the model and answer its calls through that obj
 `ALL_TOOLS` (what `client.tools()` binds by default) is every tool the SDK has; it can change with a new SDK
 version. `record_answer_sources` costs a model call per reply ([why](/feedback/answer-sources#when-to-record-one)).
 
-To include sponsored results in every search the model makes, pass
-`search_options=SearchOptions(include_sponsored_results=True)` to `ToolSet.of`. The model isn't offered the setting.
+To include [paid discoveries](/paid-discoveries) in every search the model makes, pass
+`search_options=SearchOptions(include_paid_discoveries=True)` to `ToolSet.of`, and bind the tools with
+`client.conversation(chat_id).tools(…)`: these searches need a conversation. The model isn't offered the setting.
 
 Every call the bound tools make sends the set's id as `X-Search-Tool-Set`, so we can tell which tool
 descriptions your model saw. To name your app, pass `client=` once to `SearchClient` (e.g.
