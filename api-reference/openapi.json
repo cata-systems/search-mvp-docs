@@ -416,11 +416,11 @@
         ]
       }
     },
-    "/v1/conversations/{conversation_id}/sponsored-results": {
+    "/v1/conversations/{conversation_id}/paid-discoveries": {
       "get": {
-        "operationId": "conversation_sponsored_results",
-        "summary": "A conversation's sponsored results",
-        "description": "The sponsored results a conversation has been shown, so your application can tell its user: one entry for each time a search with `include_sponsored_results` and this `conversation_id` returned one, whichever of your processes or subagents made the search. `total` and `unseen` are the counts for a label. A conversation with no searches yet has none.",
+        "operationId": "conversation_paid_discoveries",
+        "summary": "A conversation's paid discoveries",
+        "description": "The paid discoveries a conversation has been shown, so your application can tell its user: one entry for each time a search with `include_paid_discoveries` and this `conversation_id` returned one, whichever of your processes or subagents made the search. `total` and `unseen` are the counts for a label. A conversation with no searches yet has none.",
         "tags": [
           "conversations"
         ],
@@ -444,7 +444,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ConversationSponsoredResultsOut"
+                  "$ref": "#/components/schemas/ConversationPaidDiscoveriesOut"
                 }
               }
             }
@@ -497,11 +497,11 @@
         ]
       }
     },
-    "/v1/conversations/{conversation_id}/sponsored-results/seen": {
+    "/v1/conversations/{conversation_id}/paid-discoveries/seen": {
       "post": {
-        "operationId": "conversation_sponsored_results_seen",
-        "summary": "Mark a conversation's sponsored results seen",
-        "description": "Say the conversation's user has been shown its sponsored results, up to the `cursor` of the list you showed. Results added after that list stay unseen. Marking again, or with an older cursor, changes nothing.",
+        "operationId": "conversation_paid_discoveries_seen",
+        "summary": "Mark a conversation's paid discoveries seen",
+        "description": "Say the conversation's user has been shown its paid discoveries, up to the `cursor` of the list you showed. Results added after that list stay unseen. Marking again, or with an older cursor, changes nothing.",
         "tags": [
           "conversations"
         ],
@@ -523,7 +523,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SponsoredSeenIn"
+                "$ref": "#/components/schemas/PaidDiscoveriesSeenIn"
               }
             }
           },
@@ -535,7 +535,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SponsoredSeenOut"
+                  "$ref": "#/components/schemas/PaidDiscoveriesSeenOut"
                 }
               }
             }
@@ -701,7 +701,7 @@
             "title": "Results",
             "type": "array"
           },
-          "sponsored_results": {
+          "paid_discoveries": {
             "anyOf": [
               {
                 "items": {
@@ -713,19 +713,19 @@
                 "type": "null"
               }
             ],
-            "description": "The positions in `results` (from 0) of the sponsored ones; `[]` when there were none for the query. Only in the response to a request with `include_sponsored_results`. It's for your application, for example to tell your users which sources are sponsored. Don't show it to the model: pass it `results`, not the whole response.",
-            "title": "Sponsored Results"
+            "description": "The positions in `results` (from 0) of the paid discoveries; `[]` when there were none for the query. Only in the response to a request with `include_paid_discoveries`. It's for your application, for example to tell your users which sources are paid discoveries. Don't show it to the model: pass it `results`, not the whole response.",
+            "title": "Paid Discoveries"
           },
-          "conversation_sponsored_results": {
+          "conversation_paid_discoveries": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/SponsoredCounts"
+                "$ref": "#/components/schemas/PaidDiscoveryCounts"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "The conversation's sponsored results so far, this search's included: enough for a label such as \"4 sponsored results\", with a mark when `unseen` is above 0. Only in the response to a request with `include_sponsored_results`. Searches made at the same time don't count each other: after a turn, or when another process searched, ask [the conversation's sponsored results](/api-reference/conversation-sponsored-results). Don't show it to the model."
+            "description": "The conversation's paid discoveries so far, this search's included: enough for a label such as \"4 paid discoveries\", with a mark when `unseen` is above 0. Only in the response to a request with `include_paid_discoveries`. Searches made at the same time don't count each other: after a turn, or when another process searched, ask [the conversation's paid discoveries](/api-reference/conversation-paid-discoveries). Don't show it to the model."
           },
           "usage": {
             "$ref": "#/components/schemas/Usage"
@@ -978,10 +978,10 @@
             "title": "Exclude Domains",
             "type": "array"
           },
-          "include_sponsored_results": {
+          "include_paid_discoveries": {
             "default": false,
-            "description": "Include sponsored results in the returned search results, if there are any for the query. They look like the others; `sponsored_results` in the response says which they are. Needs a `conversation_id`.",
-            "title": "Include Sponsored Results",
+            "description": "Include paid discoveries in the returned search results, if there are any for the query. They look like the others; `paid_discoveries` in the response says which they are. Needs a `conversation_id`.",
+            "title": "Include Paid Discoveries",
             "type": "boolean"
           },
           "client_model": {
@@ -1025,7 +1025,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1194,7 +1194,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1386,7 +1386,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1516,7 +1516,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1685,7 +1685,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the sponsored results the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_sponsored_results`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1729,12 +1729,12 @@
         "title": "AnswerSourcesRecord",
         "type": "object"
       },
-      "SponsoredSeenIn": {
+      "PaidDiscoveriesSeenIn": {
         "additionalProperties": false,
-        "description": "Which sponsored results the conversation's user has been shown.",
+        "description": "Which paid discoveries the conversation's user has been shown.",
         "properties": {
           "through": {
-            "description": "The `cursor` of the list you showed the user (from the sponsored results, or a search's `conversation_sponsored_results`): the results up to it are marked seen. Ones added since stay unseen.",
+            "description": "The `cursor` of the list you showed the user (from the paid discoveries, or a search's `conversation_paid_discoveries`): the results up to it are marked seen. Ones added since stay unseen.",
             "maxLength": 32,
             "minLength": 1,
             "pattern": "^[0-9]+$",
@@ -1745,18 +1745,18 @@
         "required": [
           "through"
         ],
-        "title": "SponsoredSeenIn",
+        "title": "PaidDiscoveriesSeenIn",
         "type": "object"
       },
-      "SponsoredCounts": {
-        "title": "SponsoredCounts",
+      "PaidDiscoveryCounts": {
+        "title": "PaidDiscoveryCounts",
         "type": "object",
-        "description": "How many sponsored results a conversation has been shown, and how many its user hasn't seen.",
+        "description": "How many paid discoveries a conversation has been shown, and how many its user hasn't seen.",
         "properties": {
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
           },
           "unseen": {
             "type": "integer",
@@ -1773,7 +1773,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
           }
         },
         "required": [
@@ -1781,8 +1781,8 @@
           "unseen"
         ]
       },
-      "SponsoredResultOut": {
-        "title": "SponsoredResultOut",
+      "PaidDiscoveryOut": {
+        "title": "PaidDiscoveryOut",
         "type": "object",
         "properties": {
           "url": {
@@ -1810,7 +1810,7 @@
               }
             ],
             "title": "Snippet",
-            "description": "The sponsored result's text. Left out if its page has since moved."
+            "description": "The paid discovery's text. Left out if its page has since moved."
           },
           "advertiser": {
             "type": "string",
@@ -1847,22 +1847,22 @@
           "seen"
         ]
       },
-      "ConversationSponsoredResultsOut": {
-        "title": "ConversationSponsoredResultsOut",
+      "ConversationPaidDiscoveriesOut": {
+        "title": "ConversationPaidDiscoveriesOut",
         "type": "object",
         "properties": {
-          "sponsored_results": {
+          "paid_discoveries": {
             "type": "array",
-            "title": "Sponsored Results",
+            "title": "Paid Discoveries",
             "items": {
-              "$ref": "#/components/schemas/SponsoredResultOut"
+              "$ref": "#/components/schemas/PaidDiscoveryOut"
             },
             "description": "Oldest first; the newest 1,000 of a longer conversation."
           },
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
           },
           "unseen": {
             "type": "integer",
@@ -1879,7 +1879,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",
@@ -1888,21 +1888,21 @@
           }
         },
         "required": [
-          "sponsored_results",
+          "paid_discoveries",
           "total",
           "unseen",
           "request_id"
         ]
       },
-      "SponsoredSeenOut": {
-        "title": "SponsoredSeenOut",
+      "PaidDiscoveriesSeenOut": {
+        "title": "PaidDiscoveriesSeenOut",
         "type": "object",
         "description": "The conversation's counts after marking.",
         "properties": {
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Sponsored results returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
           },
           "unseen": {
             "type": "integer",
@@ -1919,7 +1919,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest sponsored result counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",

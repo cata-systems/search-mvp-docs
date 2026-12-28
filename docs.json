@@ -33,7 +33,7 @@
             "group": "Using Cata Search",
             "pages": [
               "tools",
-              "sponsored-results",
+              "paid-discoveries",
               "limits",
               "errors",
               "sdk"
@@ -62,8 +62,8 @@
           {
             "group": "Conversations",
             "pages": [
-              "api-reference/conversation-sponsored-results",
-              "api-reference/conversation-sponsored-results-seen"
+              "api-reference/conversation-paid-discoveries",
+              "api-reference/conversation-paid-discoveries-seen"
             ]
           }
         ]
