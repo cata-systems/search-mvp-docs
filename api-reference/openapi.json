@@ -987,7 +987,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included. 1 to 64 characters: letters, digits, underscores and hyphens. Optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
@@ -1099,7 +1099,7 @@
               }
             ],
             "default": null,
-            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included: it's how the paid discoveries the conversation was shown are listed for its user. 1 to 64 characters: letters, digits, underscores and hyphens. Required with `include_paid_discoveries`; otherwise optional.",
+            "description": "An opaque id you assign to the conversation this request is made in, such as your chat's UUID. Send the same one on every call made for the conversation, its subagents' included. 1 to 64 characters: letters, digits, underscores and hyphens. Optional.",
             "examples": [
               "2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40"
             ],
