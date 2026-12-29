@@ -45,7 +45,7 @@
             ]
           },
           {
-            "group": "Conversations",
+            "group": "Paid Discoveries",
             "pages": [
               "api-reference/conversation-paid-discoveries",
               "api-reference/conversation-paid-discoveries-seen"
