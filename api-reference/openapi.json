@@ -314,7 +314,7 @@
       "get": {
         "operationId": "conversation_paid_discoveries",
         "summary": "A conversation's paid discoveries",
-        "description": "The paid discoveries a conversation has been shown, so your application can tell its user: one entry for each time a search with `include_paid_discoveries` and this `conversation_id` returned one, whichever of your processes or subagents made the search. `total` and `unseen` are the counts for a label. A conversation with no searches yet has none.",
+        "description": "The paid discoveries a conversation has been shown, so your application can tell its user: one entry for each time a search with `include_paid_discoveries` and this `conversation_id` returned one, whichever of your processes or subagents made the search. `total` and `unseen` are the counts for a label. A conversation with no searches yet has none: an id we've never seen is a 200 with an empty list, not a 404. Conversations belong to your organization, so all its API keys see the same list for an id, and ids are case-sensitive.",
         "tags": [
           "conversations"
         ],
@@ -343,6 +343,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -365,6 +375,16 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -743,7 +763,7 @@
         "additionalProperties": true,
         "properties": {
           "path": {
-            "description": "A JSON pointer to the field: into the request body for `invalid_request` (e.g. `/query`, `/record/sources/0/url`; `/` for the whole body), into the record for `invalid_record` (e.g. `/sources/0/url`).",
+            "description": "A JSON pointer to the field: into the request body for `invalid_request` (e.g. `/query`, `/record/sources/0/url`; `/` for the whole body; `/conversation_id` is also the id in a conversation endpoint's path), into the record for `invalid_record` (e.g. `/sources/0/url`).",
             "title": "Path",
             "type": "string"
           },
@@ -1220,7 +1240,7 @@
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each page, each time a search returned it. One search can add two."
           },
           "unseen": {
             "type": "integer",
@@ -1237,7 +1257,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out (not `null`) when there are none."
           }
         },
         "required": [
@@ -1306,7 +1326,8 @@
                 "type": "null"
               }
             ],
-            "title": "Title"
+            "title": "Title",
+            "description": "The page's title, as the search returned it. Left out (not `null`) if it had none."
           },
           "snippet": {
             "anyOf": [
@@ -1318,12 +1339,12 @@
               }
             ],
             "title": "Snippet",
-            "description": "The paid discovery's text, as the search returned it. Empty if it had none; left out if it can't be retrieved right now."
+            "description": "The paid discovery's text, as the search returned it. Empty if it had none; left out if it can't be retrieved right now, which can happen just after the search, before it's saved: ask again."
           },
           "advertiser": {
             "type": "string",
             "title": "Advertiser",
-            "description": "The business the result is for."
+            "description": "The business the result is for, as it's named now."
           },
           "query": {
             "type": "string",
@@ -1365,12 +1386,12 @@
             "items": {
               "$ref": "#/components/schemas/PaidDiscoveryOut"
             },
-            "description": "Oldest first; the newest 1,000 of a longer conversation."
+            "description": "Oldest first; the newest 1,000 of a longer conversation. There's no paging: `total` and `cursor` still count the ones before them."
           },
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each page, each time a search returned it. One search can add two."
           },
           "unseen": {
             "type": "integer",
@@ -1387,7 +1408,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out (not `null`) when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",

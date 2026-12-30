@@ -19,7 +19,9 @@ A search with `include_paid_discoveries` must carry one. Without it, the request
 That way a paid discovery is never returned without a way to tell the user about it.
 
 We keep, for each conversation, the paid discoveries it was shown and which of them its user has seen. Your
-application doesn't have to store anything, and all of its processes see the same list.
+application doesn't have to store anything, and all of its processes see the same list. A conversation belongs
+to your organization, not to one API key or `user_id`: two applications that share an organization and reuse
+an id share its list.
 
 ## Showing them to the user
 
@@ -37,9 +39,11 @@ A small label on the conversation is enough. For example:
 2. **After each turn**, and whenever a conversation is opened, get
    [the conversation's paid discoveries](/api-reference/conversation-paid-discoveries). It returns the same
    counts and the list itself: each result's `url`, `title`, `snippet`, `advertiser`, and the `query` that
-   returned it. There's one entry for each time a search returned a paid discovery. Use this rather than a
-   search's counts when searches run at the same time or in another process, since a search only counts what
-   came before it.
+   returned it. There's one entry for each page, each time a search returned it; one search can return two
+   pages for the same business. Use this rather than a search's counts when searches run at the same time or
+   in another process: a search counts its own paid discoveries and those before it, not ones from searches
+   still running or made later. An entry's `snippet` can be missing just after its search, before it's
+   saved; ask again for it.
 3. **When the user opens the label**, show the list, then
    [mark it seen](/api-reference/conversation-paid-discoveries-seen) with the list's `cursor`. A result that
    arrived after you fetched the list stays unseen, so the dot comes back for it.
