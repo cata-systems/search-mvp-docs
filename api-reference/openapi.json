@@ -218,6 +218,16 @@
               }
             }
           },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Unauthorized",
             "content": {
@@ -257,9 +267,29 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
           }
         },
-        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nA record that doesn't match the schema gets a 422 `invalid_request` and isn't stored; one with a source that doesn't\nresolve gets a 422 `invalid_record` and is stored as invalid.",
+        "description": "Record which sources a reply drew on: the searches and pages they came from (`web_query_refs`), and every source\nthat directly contributes to it, each with how the reply uses it (the record_answer_sources tool's arguments),\nonce per reply. Each source's URL must be among the results of a listed search, or the page of a listed fetch.\nA record that doesn't match the schema gets a 422 `invalid_request` and isn't stored as a record (we keep a copy of\nit to debug with); one with a `web_query_ref` or source that doesn't resolve gets a 422 `invalid_record` and is\nstored as invalid. Every request stores a new record: nothing is deduplicated.",
         "tags": [
           "feedback"
         ],
@@ -275,7 +305,7 @@
         },
         "security": [
           {
-            "FeedbackAuth": []
+            "ApiKeyAuth": []
           }
         ]
       }
@@ -584,7 +614,7 @@
       },
       "ErrorDetails": {
         "additionalProperties": true,
-        "description": "More about an error, for some codes; which fields are set depends on `code` (not on the fields themselves: one\nmodel, not a union, since the shapes overlap and a generated client couldn't tell them apart):\n- `invalid_request` (422, the body doesn't match the schema): `errors`.\n- `invalid_record` (422, feedback: the record matches its schema, but a source doesn't resolve to one of your\n  searches or fetches; it was stored, as invalid): `submission_id` and `errors`.\n- `fetch_failed` (422, the page couldn't be opened): `upstream_status` and `upstream_message`; only\n  `upstream_message` for an address we don't fetch (private or local), since nothing was sent.",
+        "description": "More about an error, for some codes; which fields are set depends on `code` (not on the fields themselves: one\nmodel, not a union, since the shapes overlap and a generated client couldn't tell them apart):\n- `invalid_request` (422, the body doesn't match the schema): `errors`.\n- `invalid_record` (422, feedback: the record matches its schema, but a `web_query_ref` or source doesn't resolve\n  to one of your searches or fetches; it was stored, as invalid): `submission_id` and `errors`.\n- `fetch_failed` (422, the page couldn't be opened): `upstream_status` and `upstream_message`; only\n  `upstream_message` for an address we don't fetch (private or local), since nothing was sent.",
         "properties": {
           "errors": {
             "anyOf": [
@@ -598,7 +628,7 @@
                 "type": "null"
               }
             ],
-            "description": "`invalid_request`: each field that's wrong; `invalid_record`: each source that doesn't resolve, and why. At most 20.",
+            "description": "`invalid_request`: each field that's wrong; `invalid_record`: each `web_query_ref` or source that doesn't resolve, and why. At most 20 for `invalid_request`; all of them for `invalid_record`.",
             "title": "Errors"
           },
           "submission_id": {
@@ -1414,10 +1444,6 @@
     },
     "securitySchemes": {
       "ApiKeyAuth": {
-        "type": "http",
-        "scheme": "bearer"
-      },
-      "FeedbackAuth": {
         "type": "http",
         "scheme": "bearer"
       }
