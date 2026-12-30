@@ -1268,7 +1268,7 @@
               }
             ],
             "title": "Snippet",
-            "description": "The paid discovery's text. Left out if its page has since moved."
+            "description": "The paid discovery's text, as the search returned it. Empty if it had none; `null` if it can't be retrieved right now."
           },
           "advertiser": {
             "type": "string",
