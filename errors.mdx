@@ -37,11 +37,11 @@ these may gain keys: ignore keys you don't know.
 | 413 | `record_too_large` | no | The feedback record is over 64 KB ([size limits](/limits#size-limits)). |
 | 422 | `invalid_request` | no | The body doesn't match the schema (`details.errors` says where), a feedback record included (e.g. `/record/sources/0/url`); not stored. |
 | 422 | `invalid_record` | no | A feedback record matches the schema but cites a source we can't find. It was stored. See [Invalid records](/feedback/answer-sources#invalid-records). |
-| 422 | `fetch_failed` | no | The page couldn't be read: the site blocked it, it doesn't exist, or it has no readable text. |
+| 422 | `fetch_failed` | no | The page couldn't be read: the site blocked it, it doesn't exist, or it has no readable text (`upstream_status` 403, 404 or 422). Also a private or local address, which we don't fetch: then `details` has no `upstream_status`. |
 | 429 | `rate_limited` | yes | Over your [rate limit](/limits#rate-limits), or (search and fetch) over the limit all accounts share; wait `retry_after_seconds`. |
 | 500 | `internal_error` | yes | Our bug. Retry, and tell us the `request_id` if it persists. |
 | 503 | `upstream_rate_limited`, `overloaded` | yes | Busy; retry after `retry_after_seconds`. |
-| 503 | `upstream_error`, `upstream_unreachable`, `upstream_bad_response` | usually | The search backend failed or couldn't be reached. |
+| 503 | `upstream_error`, `upstream_unreachable`, `upstream_bad_response` | usually | The search backend failed or couldn't be reached. A fetched page that fails another way (it needs a login, is gone, or its server errors) is an `upstream_error` too. |
 | 503 | `upstream_timeout`, `request_timeout` | yes | The search backend, or the whole request, took too long. |
 | 503 | `upstream_out_of_credits` | no | Search is temporarily unavailable on our side. |
 

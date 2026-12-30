@@ -160,6 +160,16 @@
               }
             }
           },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -171,7 +181,7 @@
             }
           }
         },
-        "description": "Read one web page: its text, cut off at `max_chars`. A page that can't be read is a 422 `fetch_failed`.",
+        "description": "Read one web page: its text, cut off at `max_chars`. A page that blocks automated access, doesn't exist or has no readable text is a 422 `fetch_failed`, and so is a private or local address. A page that fails another way (it needs a login, is gone, or its server errors) is a 503 `upstream_error`.",
         "tags": [
           "search"
         ],
@@ -574,7 +584,7 @@
       },
       "ErrorDetails": {
         "additionalProperties": true,
-        "description": "More about an error, for some codes; which fields are set depends on `code` (not on the fields themselves: one\nmodel, not a union, since the shapes overlap and a generated client couldn't tell them apart):\n- `invalid_request` (422, the body doesn't match the schema): `errors`.\n- `invalid_record` (422, feedback: the record matches its schema, but a source doesn't resolve to one of your\n  searches or fetches; it was stored, as invalid): `submission_id` and `errors`.\n- `fetch_failed` (422, the page couldn't be opened): `upstream_status` and `upstream_message`.",
+        "description": "More about an error, for some codes; which fields are set depends on `code` (not on the fields themselves: one\nmodel, not a union, since the shapes overlap and a generated client couldn't tell them apart):\n- `invalid_request` (422, the body doesn't match the schema): `errors`.\n- `invalid_record` (422, feedback: the record matches its schema, but a source doesn't resolve to one of your\n  searches or fetches; it was stored, as invalid): `submission_id` and `errors`.\n- `fetch_failed` (422, the page couldn't be opened): `upstream_status` and `upstream_message`; only\n  `upstream_message` for an address we don't fetch (private or local), since nothing was sent.",
         "properties": {
           "errors": {
             "anyOf": [
@@ -847,12 +857,12 @@
       "FetchOut": {
         "properties": {
           "web_query_ref": {
-            "description": "Refers back to this fetch: pass it in `following_up_on` and in feedback records' sources citing this page. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
+            "description": "Refers back to this fetch: pass it in `following_up_on`, and in the `web_query_refs` of a feedback record that cites this page. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
             "title": "Web Query Ref",
             "type": "string"
           },
           "url": {
-            "description": "The page's URL after redirects.",
+            "description": "The page's URL after redirects, or the URL you sent when the final one isn't known.",
             "title": "Url",
             "type": "string"
           },
@@ -865,6 +875,7 @@
                 "type": "null"
               }
             ],
+            "description": "The page's title. Left out (not `null`) if it has none.",
             "title": "Title"
           },
           "content": {
@@ -881,7 +892,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the page was published (ISO 8601), if known.",
+            "description": "When the page was published (ISO 8601). Left out if unknown.",
             "title": "Published At"
           },
           "truncated": {
@@ -913,7 +924,6 @@
         "required": [
           "web_query_ref",
           "url",
-          "title",
           "content",
           "truncated",
           "usage",
@@ -926,7 +936,7 @@
         "additionalProperties": false,
         "properties": {
           "url": {
-            "description": "The page to read: a full http(s) URL.",
+            "description": "The page to read: a full URL starting with `http://` or `https://` in lowercase. One that isn't is a 400 `invalid_request`; a private or local address is a 422 `fetch_failed`.",
             "maxLength": 4000,
             "minLength": 8,
             "title": "Url",
@@ -941,7 +951,7 @@
             "type": "integer"
           },
           "following_up_on": {
-            "description": "The web_query_refs of your searches and fetches (from their responses, last 7 days) that led you to this page: the search that returned it, or the page that linked to it. `[]` for a URL that didn't come from your searches or pages.",
+            "description": "The web_query_refs of your searches and fetches (from their responses, last 7 days) that led you to this page: the search that returned it, or the page that linked to it. `[]` for a URL that didn't come from your searches or pages. A ref that isn't one of your searches or fetches of the last 7 days is ignored, without an error.",
             "items": {
               "anyOf": [
                 {

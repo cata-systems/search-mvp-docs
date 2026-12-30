@@ -41,8 +41,8 @@ putting them in its reply where its own citations belong.
 ## web_fetch
 
 Reads one page by URL and returns its text. Use it when a result's excerpt suggests the page has what you
-need but doesn't show it. Long pages are cut off (`max_chars` in the API, up to 50,000 characters;
-`truncated: true` says it happened).
+need but doesn't show it. Long pages are cut off: at `max_chars` in the API (up to 50,000 characters, the
+default; `truncated: true` says it happened), and always at 20,000 characters over MCP.
 
 | Parameter | |
 |---|---|
@@ -55,7 +55,9 @@ result). Later searches and fetches can name it in `following_up_on`, and it's
 how records [cite a page](/feedback/answer-sources#citing-sources) read this way.
 
 A page that can't be read (it blocks automated access, doesn't exist, or has no readable text) is an error
-`fetch_failed`, not empty content.
+`fetch_failed`, not empty content. So is a private or local address, which is never fetched. A page that
+fails another way (it needs a login, is gone, or its server errors) is a `503 upstream_error`; see
+[Errors](/errors).
 
 ## record_answer_sources
 
