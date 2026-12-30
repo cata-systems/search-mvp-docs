@@ -415,7 +415,7 @@
       "post": {
         "operationId": "conversation_paid_discoveries_seen",
         "summary": "Mark a conversation's paid discoveries seen",
-        "description": "Say the conversation's user has been shown its paid discoveries, up to the `cursor` of the list you showed. Results added after that list stay unseen. Marking again, or with an older cursor, changes nothing.",
+        "description": "Say the conversation's user has been shown its paid discoveries, up to the `cursor` of the list you showed. Results added after that list stay unseen. Marking again, or with an older cursor, changes nothing. Everything up to the cursor is marked, including entries older than the newest 1,000 the list returns. A conversation with no paid discoveries (or an id we've never seen) is a 200 with zero counts, and nothing is marked.",
         "tags": [
           "conversations"
         ],
@@ -486,6 +486,16 @@
           },
           "429": {
             "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
             "content": {
               "application/json": {
                 "schema": {
@@ -1218,7 +1228,7 @@
         "description": "Which paid discoveries the conversation's user has been shown.",
         "properties": {
           "through": {
-            "description": "The `cursor` of the list you showed the user (from the paid discoveries, or a search's `paid_discoveries_summary`): the results up to it are marked seen. Ones added since stay unseen.",
+            "description": "The `cursor` of the list you showed the user, from the conversation's paid discoveries: the results up to it are marked seen. Ones added since stay unseen. A search's `paid_discoveries_summary` has a cursor too, but the search's response doesn't say which results were paid: use it only once you've shown the user the list. Send a cursor back as you got it: one past the newest paid discovery marks all there are now.",
             "maxLength": 32,
             "minLength": 1,
             "pattern": "^[0-9]+$",
@@ -1431,7 +1441,7 @@
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Paid discoveries returned in the conversation so far: one for each time a search returned one."
+            "description": "Paid discoveries returned in the conversation so far: one for each page, each time a search returned it. One search can add two."
           },
           "unseen": {
             "type": "integer",
@@ -1448,7 +1458,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out (not `null`) when there are none."
           },
           "request_id": {
             "description": "Identifies this request in logs; include it when reporting a problem.",

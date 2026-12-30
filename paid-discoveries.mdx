@@ -46,7 +46,9 @@ A small label on the conversation is enough. For example:
    saved; ask again for it.
 3. **When the user opens the label**, show the list, then
    [mark it seen](/api-reference/conversation-paid-discoveries-seen) with the list's `cursor`. A result that
-   arrived after you fetched the list stays unseen, so the dot comes back for it.
+   arrived after you fetched the list stays unseen, so the dot comes back for it. Send the cursor back as you
+   got it rather than building one. Marking a conversation that has no paid discoveries, or an id we've never
+   seen, is a `200` with zero counts, so a mistyped id doesn't fail.
 
 ```bash
 curl https://api.cata.sh/v1/search \
