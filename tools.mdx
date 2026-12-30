@@ -16,7 +16,7 @@ varies by search and can't be set; a narrow one may return fewer.
 | `objective` | The goal behind the search: which pages should rank first, which to leave out, and what facts to pull from them. Optional in the API; the MCP tool asks for it. |
 | `following_up_on` | Ids of earlier searches and pages this one builds on (below). |
 | `site` | Search only this one site, e.g. `reddit.com` or `docs.python.org/3`: a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query. Optional. |
-| `exclude_domains` | Sites to leave out of the results, e.g. `["pinterest.com"]`: hosts only; their subdomains are left out too. Optional. |
+| `exclude_domains` | Sites to leave out of the results, e.g. `["pinterest.com"]`: hosts only; their subdomains are left out too. A path is dropped, so `example.com/blog` leaves out all of example.com. Optional. |
 | `include_paid_discoveries` | Include [paid discoveries](/paid-discoveries) in the returned search results. Your application sets it, not the model, and must send a `conversation_id` with it (API only; `SearchOptions` in the [SDK](/sdk)). Default `false`. |
 
 To cover a topic from several angles, run several searches at once rather than one long query.
@@ -31,7 +31,8 @@ to them. Use `[]` only for a search unrelated to anything before it, such as the
 question.
 
 This is how the search engine connects the searches and pages in one task. A web_query_ref refers to your own searches
-and fetches of the last 7 days. Searches sent in the same batch can't follow up on each other.
+and fetches of the last 7 days; one that isn't (a typo, an older call, another organization's) is ignored
+without an error, and the call isn't linked to it. Searches sent in the same batch can't follow up on each other.
 
 web_query_refs are for this server only: they aren't citation ids, and they mean nothing to the user. The MCP
 tool's description ends with a note saying so, since a model that writes many of them in its records can start

@@ -62,6 +62,16 @@
               }
             }
           },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
           "503": {
             "description": "Service Unavailable",
             "content": {
@@ -73,7 +83,7 @@
             }
           }
         },
-        "description": "Search the web: one query, usually 5 to 15 results, each with an excerpt of the page. To read a result in full,\npass its URL to `/fetch`.",
+        "description": "Search the web: one query, usually 5 to 15 results, each with an excerpt of the page. To read a result in full,\npass its URL to `/fetch`. A search that finds nothing is a 200 with no `results`, not an error.",
         "tags": [
           "search"
         ],
@@ -460,6 +470,7 @@
                 "type": "null"
               }
             ],
+            "description": "The page's title. Left out (not `null`) if it has none.",
             "title": "Title"
           },
           "snippet": {
@@ -476,7 +487,7 @@
                 "type": "null"
               }
             ],
-            "description": "When the page was published (ISO 8601), if known.",
+            "description": "When the page was published (ISO 8601). Left out if unknown.",
             "title": "Published At"
           },
           "crawled_at": {
@@ -488,13 +499,12 @@
                 "type": "null"
               }
             ],
-            "description": "When the page was last read (ISO 8601), if known.",
+            "description": "When the page was last read (ISO 8601). Left out if unknown.",
             "title": "Crawled At"
           }
         },
         "required": [
           "url",
-          "title",
           "snippet"
         ],
         "title": "ResultOut",
@@ -503,7 +513,7 @@
       "SearchOut": {
         "properties": {
           "web_query_ref": {
-            "description": "Refers back to this search: pass it in `following_up_on` and in feedback records' sources. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
+            "description": "Refers back to this search: pass it in `following_up_on`, and in the `web_query_refs` of a feedback record that cites its results. 9 random digits, not unique: it's resolved against your organization's last 7 days, newest first.",
             "title": "Web Query Ref",
             "type": "string"
           },
@@ -624,7 +634,7 @@
       "ErrorOut": {
         "properties": {
           "error": {
-            "description": "The HTTP status as a word, e.g. `rate_limited`.",
+            "description": "The HTTP status as a word, e.g. `rate_limited` (plain `error` for a 405).",
             "title": "Error",
             "type": "string"
           },
@@ -734,7 +744,7 @@
             "title": "Objective"
           },
           "following_up_on": {
-            "description": "The web_query_refs of your earlier searches and fetches (from their responses, last 7 days) that this one builds on: a search it refines, checks, or continues, or a page it follows up on. `[]` for an unrelated search.",
+            "description": "The web_query_refs of your earlier searches and fetches (from their responses, last 7 days) that this one builds on: a search it refines, checks, or continues, or a page it follows up on. `[]` for an unrelated search. A ref that isn't one of your searches or fetches of the last 7 days is ignored, without an error.",
             "items": {
               "anyOf": [
                 {
@@ -759,11 +769,11 @@
                 "type": "null"
               }
             ],
-            "description": "Search only this one site, e.g. \"reddit.com\" or \"docs.python.org/3\": a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query.",
+            "description": "Search only this one site, e.g. \"reddit.com\" or \"docs.python.org/3\": a host, optionally with a path prefix; its subdomains are included. Use it rather than `site:` in the query. A scheme, `www.` and a query string are dropped; what's left may be up to 500 characters, and one that's longer or isn't a site is a 400 `invalid_request`.",
             "title": "Site"
           },
           "exclude_domains": {
-            "description": "Sites to leave out of the results, e.g. [\"pinterest.com\"]: hosts only, no paths; their subdomains are left out too.",
+            "description": "Sites to leave out of the results, e.g. [\"pinterest.com\"]: hosts only; their subdomains are left out too. A path is dropped, so `example.com/blog` leaves out all of example.com. Up to 100 hosts once blanks and repeats are dropped; more, or an entry that isn't a host, is a 400 `invalid_request`.",
             "items": {
               "type": "string"
             },
@@ -1213,7 +1223,7 @@
           "total": {
             "type": "integer",
             "title": "Total",
-            "description": "Paid discoveries returned so far: one for each time a search returned one."
+            "description": "Paid discoveries returned so far: one for each page, each time a search returned it. One search can add two."
           },
           "unseen": {
             "type": "integer",
@@ -1230,7 +1240,7 @@
               }
             ],
             "title": "Cursor",
-            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. `null` when there are none."
+            "description": "Names the newest paid discovery counted. Send it as `through` to mark them seen, once you've shown them to the user. Left out (not `null`) when there are none."
           }
         },
         "required": [

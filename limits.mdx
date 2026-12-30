@@ -11,8 +11,12 @@ description: "Rate limits, timeouts, and size limits."
 | Answer sources records | 10 times your search-and-fetch limit |
 | A conversation's [paid discoveries](/paid-discoveries) (listing and marking seen, together) | 10 times your search-and-fetch limit |
 
-A short burst up to the minute's worth is fine. When you're over, a request may wait briefly for a slot;
-past that it gets [`429 rate_limited`](/errors) with `retry_after_seconds` (and a `Retry-After` header).
+A short burst up to the minute's worth is fine. A request over your limit gets
+[`429 rate_limited`](/errors) at once, with `retry_after_seconds` (and a `Retry-After` header).
+
+Search and fetch also share a limit across all accounts on how fast we call the search backend. When it's
+full, a request waits up to 2 seconds for a slot; past that it gets the same `429 rate_limited`, even if
+you're under your own limit. That request still counts toward your limit.
 
 ## Timeouts
 
@@ -33,6 +37,15 @@ answers [`503 request_timeout`](/errors) (retryable). To give up sooner, send yo
 | `max_chars` (fetch) | 1–50,000 |
 | `user_id`, `conversation_id` | 64 characters: letters, digits, `_` and `-` |
 | Answer sources `record` | 64 KB |
+| A request body | 2.5 MB |
 
-Going over a size limit gets `422 invalid_request` (with `details.errors` saying which field) or, for an
-answer sources record, `413 record_too_large`. See [Errors](/errors) for every code.
+Going over a size limit gets `422 invalid_request` (with `details.errors` saying which field), with these
+exceptions:
+
+- `site` and `exclude_domains` are counted after cleanup, so going over is a `400 invalid_request` with a
+  message and no `details`. Before cleanup they may be up to 4,000 characters and 1,000 entries; past that
+  it's the 422.
+- An answer sources record gets `413 record_too_large`.
+- A request body over 2.5 MB gets `413 too_large`.
+
+See [Errors](/errors) for every code.
