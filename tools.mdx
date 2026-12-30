@@ -42,7 +42,8 @@ putting them in its reply where its own citations belong.
 
 Reads one page by URL and returns its text. Use it when a result's excerpt suggests the page has what you
 need but doesn't show it. Long pages are cut off: at `max_chars` in the API (up to 50,000 characters, the
-default; `truncated: true` says it happened), and always at 20,000 characters over MCP.
+default; `truncated: true` says it happened). Over MCP the model is shown up to 200 lines or about 10,000
+characters of the page, with a note when there's more.
 
 | Parameter | |
 |---|---|
