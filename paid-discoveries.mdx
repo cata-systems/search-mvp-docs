@@ -64,6 +64,31 @@ curl https://api.cata.sh/v1/conversations/2b1f6c0e-93a4-4f0d-8a57-6c1d2e9b7f40/p
   -d '{"through": "4"}'
 ```
 
+## Registering the conversation
+
+Paid discoveries are paid for only in conversations that were registered from the user's device. Your server makes
+every search, so on their own they can't show that a person was there. Registration is one call that your page (or
+app) makes itself, straight to us, when a conversation is opened or its first message is sent:
+
+```js
+await fetch(`https://api.cata.sh/v1/conversations/${conversationId}/registrations`, {
+  method: "POST",
+  headers: { Authorization: `Bearer ${PUBLISHABLE_KEY}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ user_id: userId }), // the same user_id your server sends, if it sends one
+});
+```
+
+- **Use a publishable key** (`smvp_pk_...`), which we issue with the origins your pages are served from. It can
+  be seen by anyone and can do nothing but this. Never put your secret key in a page; this endpoint refuses one.
+- **Call it from the device, not your server.** A registration is judged by where it came from. One made from a
+  server reads as a conversation without a user.
+- **Nothing comes back that your server needs.** It keeps sending the same `conversation_id`, and searches are
+  answered the same with or without a registration. Registering late is better than not registering, and calling
+  twice does no harm.
+- Don't let a failure hold up the conversation: fire the call and carry on.
+
+See [Register a conversation](/api-reference/conversation-registration).
+
 ## Don't tell the model
 
 Pass the model a search's `results`, not the whole response: `paid_discoveries_summary` is for your application.
@@ -86,4 +111,5 @@ rest.
 ## Limits
 
 The two conversation endpoints have a limit of their own, ten times your organization's calls per minute, so
-asking after every turn doesn't use up your searches. See [Limits](/limits).
+asking after every turn doesn't use up your searches. Registering conversations has another of the same size, and
+each address may register 60 a minute. See [Limits](/limits).

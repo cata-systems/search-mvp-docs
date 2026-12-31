@@ -48,7 +48,8 @@
             "group": "Paid Discoveries",
             "pages": [
               "api-reference/conversation-paid-discoveries",
-              "api-reference/conversation-paid-discoveries-seen"
+              "api-reference/conversation-paid-discoveries-seen",
+              "api-reference/conversation-registration"
             ]
           }
         ]

@@ -521,6 +521,127 @@
           }
         ]
       }
+    },
+    "/v1/conversations/{conversation_id}/registrations": {
+      "post": {
+        "operationId": "conversation_registration",
+        "summary": "Register a conversation",
+        "description": "Tell us that a conversation is taking place on this device. Call it from your page or app on the end user's own device, never from your server, with a publishable key (`smvp_pk_...`), when the conversation is opened or its first message is sent. It is evidence that the conversation's paid discoveries reached a real user, and paid discoveries in a conversation that was never registered aren't paid for. Calling it again for the same conversation is fine: each call is recorded. Nothing comes back that your server needs, and searches are answered the same with or without it. A page on any origin may make the call (CORS), but the key is refused from an origin that isn't on its list.",
+        "tags": [
+          "conversations"
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "description": "Your id for the conversation: the `conversation_id` your server sends on its calls.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "pattern": "^[A-Za-z0-9_-]+$"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationIn"
+              }
+            }
+          },
+          "required": false
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden: a secret key (`secret_key`), or an origin the key doesn't allow (`origin_not_allowed`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Content",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "PublishableKeyAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1223,6 +1344,60 @@
         "title": "AnswerSourcesRecord",
         "type": "object"
       },
+      "RegistrationIn": {
+        "additionalProperties": false,
+        "description": "A conversation's registration, sent from its user's device. The body may be left out.",
+        "properties": {
+          "user_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "description": "An opaque id you assign to the end user this request is made for, such as a UUID; it lets us attribute calls to that end user rather than your whole organization. Must not contain personal information such as an email address, phone number, username or name: hash such values first, as SHA-256 in hex or base64url without padding. 1 to 64 characters: letters, digits, underscores and hyphens. Optional: leave it out when there's no end user.",
+            "examples": [
+              "7f3a9c52-1d4e-4b8a-9e60-2c5d8a1f0b37"
+            ],
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "User Id"
+          }
+        },
+        "title": "RegistrationIn",
+        "type": "object"
+      },
+      "RegistrationOut": {
+        "title": "RegistrationOut",
+        "type": "object",
+        "description": "The registration, as recorded.",
+        "properties": {
+          "conversation_id": {
+            "type": "string",
+            "title": "Conversation Id",
+            "description": "The conversation that was registered."
+          },
+          "registered_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Registered At",
+            "description": "When we recorded it (UTC)."
+          },
+          "request_id": {
+            "type": "string",
+            "title": "Request Id"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "registered_at",
+          "request_id"
+        ]
+      },
       "PaidDiscoveriesSeenIn": {
         "additionalProperties": false,
         "description": "Which paid discoveries the conversation's user has been shown.",
@@ -1477,6 +1652,11 @@
       "ApiKeyAuth": {
         "type": "http",
         "scheme": "bearer"
+      },
+      "PublishableKeyAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "A publishable key (`smvp_pk_...`): it goes in your page, may be seen by anyone, and can only register conversations, from the origins it was issued for."
       }
     }
   },

@@ -16,7 +16,7 @@ Every error has the same JSON shape, whatever the status:
 }
 ```
 
-`error` is the HTTP status as a word (`bad_request`, `unauthorized`, `not_found`, `too_large`, `unprocessable`,
+`error` is the HTTP status as a word (`bad_request`, `unauthorized`, `forbidden`, `not_found`, `too_large`, `unprocessable`,
 `rate_limited`, `internal`, `unavailable`; plain `error` for a 405).
 
 Branch on `code` (stable) and `retryable`; `message` is for people and models and may change. `details`
@@ -31,6 +31,9 @@ these may gain keys: ignore keys you don't know.
 | 400 | `bad_request` | no | The body isn't JSON (`NaN` and `Infinity` aren't), or isn't UTF-8: "Cannot parse request body". In a feedback request, `NaN` and `Infinity` are a `422 invalid_request` instead. |
 | 400 | `invalid_request` | no | The search backend refused the request as malformed; `message` is what it said. |
 | 401 | `unauthorized` | no | Missing, unknown or revoked API key. |
+| 403 | `publishable_key` | no | A publishable key (`smvp_pk_...`) was sent to an endpoint that needs your secret key. It can only [register conversations](/paid-discoveries#registering-the-conversation). |
+| 403 | `secret_key` | no | A secret key was sent to register a conversation. That call is made from your page with a publishable key: a secret key must never be in a page. |
+| 403 | `origin_not_allowed` | no | A conversation was registered from a page whose origin isn't on the publishable key's list. |
 | 404 | `not_found` | no | No such path (a trailing slash counts). |
 | 405 | `method_not_allowed` | no | The wrong method for the path; the `Allow` header names the right one. Checked before the API key. |
 | 413 | `too_large` | no | The request body is over 2.5 MB. |

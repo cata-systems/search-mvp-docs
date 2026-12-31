@@ -10,6 +10,7 @@ description: "Rate limits, timeouts, and size limits."
 | Search and fetch (together) | 60 calls per minute per account, unless yours has been set differently |
 | Answer sources records | 10 times your search-and-fetch limit |
 | A conversation's [paid discoveries](/paid-discoveries) (listing and marking seen, together) | 10 times your search-and-fetch limit |
+| [Registering conversations](/paid-discoveries#registering-the-conversation) | 10 times your search-and-fetch limit, and 60 a minute from any one address |
 
 A short burst up to the minute's worth is fine. A request over your limit gets
 [`429 rate_limited`](/errors) at once, with `retry_after_seconds` (and a `Retry-After` header).
